@@ -1,8 +1,9 @@
 ---
 // Fuentes servidas desde la propia web (sin peticiones a Google): solo el subconjunto
 // latino y los pesos que usa el CSS. Las dos más visibles se precargan para evitar saltos.
-import '@fontsource-variable/archivo/wdth.css';
-import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import '@fontsource-variable/schibsted-grotesk/wght.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import grotesk from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -40,7 +41,7 @@ const abs = (p: string) => new URL(p, Astro.site).href;
   <title>{title}</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="sitemap" href="/sitemap-index.xml">
-  <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href={grotesk} as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   {jsonld && <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...jsonld })} />}
 </head>

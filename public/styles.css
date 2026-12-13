@@ -1,12 +1,6 @@
 /* Ataque y defensa sobre fondo oscuro. Rojo para lo ofensivo (cadena de ataque, técnicas),
    azul para la detección. Todo lo demás, texto claro sobre azul noche, sin decoración.
-   Una sola familia, Archivo: expandida y muy gruesa en titulares, normal en el texto. */
-/* El «&» de Archivo se confunde con una «Ɛ» (ATT&CK): solo ese carácter sale de Arial. */
-@font-face {
-  font-family: "Amp";
-  src: local("Arial"), local("Helvetica"), local("Liberation Sans");
-  unicode-range: U+0026;
-}
+   Una sola familia, Schibsted Grotesk (editorial, compacta), y JetBrains Mono solo para código. */
 :root {
   color-scheme: dark;
   --bg: #0a101c;
@@ -20,8 +14,8 @@
   --blue: #6b97ff;
   --blue-soft: #162446;
   --code-bg: #0d1524;
-  --font: "Amp", "Archivo Variable", "Archivo", system-ui, sans-serif;
-  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --font: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
   --ancho: 1120px;
 }
 * {
@@ -35,7 +29,6 @@ body {
   background: var(--bg);
   color: var(--ink);
   font: 400 17px/1.6 var(--font);
-  font-stretch: 100%;
 }
 a {
   color: inherit;
@@ -55,21 +48,21 @@ a:hover {
   margin: auto;
 }
 
-/* Titulares: Archivo expandida */
+/* Titulares */
 h1,
 h2,
 h3 {
   font-family: var(--font);
-  font-stretch: 125%;
-  font-weight: 800;
+  font-weight: 750;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   margin: 0;
 }
 h1 {
-  font-size: clamp(48px, 8.5vw, 112px);
-  font-weight: 900;
-  letter-spacing: -0.035em;
+  font-size: clamp(48px, 8vw, 104px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
 }
 h2 {
   font-size: clamp(28px, 3.6vw, 44px);
@@ -119,7 +112,6 @@ h3 {
 .brand {
   white-space: nowrap;
   font-weight: 800;
-  font-stretch: 125%;
   font-size: 18px;
   letter-spacing: -0.01em;
 }
@@ -297,7 +289,6 @@ section {
 }
 .matrix-col h3 {
   font-size: 15px;
-  font-stretch: 100%;
   font-weight: 700;
   letter-spacing: 0;
   margin: 0 0 10px;
@@ -344,7 +335,6 @@ section {
   align-self: center;
   font-weight: 800;
   font-size: 18px;
-  font-stretch: 125%;
 }
 .matrix-note {
   font-size: 15px;
@@ -448,6 +438,11 @@ input {
 }
 .card-texto {
   flex: 1;
+}
+.card-meta {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 4px !important;
 }
 .card .card-title {
   font-size: 21px;
@@ -673,6 +668,38 @@ input {
   margin-top: 6px;
 }
 
+/* Ficha de la máquina: lo esencial antes de leer */
+.ficha-maquina {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  margin: 28px 0 0;
+  background: var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.ficha-maquina div {
+  padding: 14px 18px;
+  background: var(--surface);
+}
+.ficha-maquina dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+.ficha-maquina dd {
+  margin: 2px 0 0;
+  font-weight: 650;
+}
+.ficha-roja {
+  box-shadow: inset 0 3px 0 var(--red);
+}
+.ficha-azul {
+  box-shadow: inset 0 3px 0 var(--blue);
+}
+.ficha-maquina a {
+  text-decoration-color: var(--blue);
+}
+
 /* Cadena de ataque (rojo) */
 nav.cadena {
   display: block;
@@ -800,7 +827,6 @@ nav.cadena {
 .formato {
   font-size: 13px;
   font-weight: 700;
-  font-stretch: 100%;
   letter-spacing: 0;
   vertical-align: middle;
   color: var(--bg);
@@ -827,7 +853,7 @@ nav.cadena {
     display: block;
     position: fixed;
     top: 110px;
-    left: calc(50% + 430px);
+    left: calc(50% - 390px - 270px);
     width: 220px;
     max-height: calc(100vh - 140px);
     overflow: auto;

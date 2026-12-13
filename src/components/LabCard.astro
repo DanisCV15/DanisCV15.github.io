@@ -19,9 +19,10 @@ const tecnicas = [...new Set(data.cadena.flatMap((p) => p.tecnicas))];
     {thumb ? <img src={thumb} alt="" width="640" height="320" loading="lazy" decoding="async"> : <span>{data.system}</span>}
   </div>
   <div class="card-texto">
+    <p class="card-meta">{data.system}{tecnicas.length > 0 && `, ${tecnicas.length} ${tecnicas.length === 1 ? 'técnica' : 'técnicas'} ATT&CK`}</p>
     <Heading class="card-title">{data.cardTitle ?? data.title}</Heading>
     <p>{data.cardSummary ?? data.summary}</p>
-    <p class="tags">{data.system}, {data.tags.join(', ')}</p>
+    <p class="tags">{data.tags.join(', ')}</p>
   </div>
   <p class="card-lados">
     {!defensivo && <span class="lado-ataque">Ataque</span>}
