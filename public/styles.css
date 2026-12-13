@@ -1,5 +1,6 @@
-/* Ataque y defensa sobre fondo oscuro. Ámbar para lo ofensivo (cadena de ataque, técnicas),
-   turquesa para la detección. Todo lo demás, texto claro sobre azul noche, sin decoración.
+/* Un solo color, morado: la mezcla de rojo (ataque) y azul (defensa), como en un purple team.
+   Sin franjas ni bloques de dos colores; ataque y defensa se distinguen por sus títulos.
+   Todo lo demás, texto claro sobre azul noche, sin decoración.
    Una sola familia, Schibsted Grotesk (editorial, compacta), y JetBrains Mono solo para código. */
 :root {
   color-scheme: dark;
@@ -9,10 +10,12 @@
   --ink: #e9eef6;
   --muted: #9ba8be;
   --line: #24314a;
-  --ataque: #f2a93b;
-  --ataque-suave: #33250f;
-  --defensa: #3cc8b4;
-  --defensa-suave: #0f2c2b;
+  --acento: #b794ff;
+  --acento-suave: #251b40;
+  --ataque: var(--acento);
+  --ataque-suave: var(--acento-suave);
+  --defensa: var(--acento);
+  --defensa-suave: var(--acento-suave);
   --code-bg: #0d1524;
   --font: "Schibsted Grotesk Variable", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
@@ -197,14 +200,11 @@ nav a:hover {
   padding: 28px 30px;
   background: var(--surface);
   border-radius: 14px;
-  border-top: 5px solid;
   text-decoration: none;
 }
 .puerta-ataque {
-  border-top-color: var(--ataque);
 }
 .puerta-defensa {
-  border-top-color: var(--defensa);
 }
 .lado h2 {
   font-size: clamp(26px, 3vw, 34px);
@@ -280,7 +280,7 @@ section {
   border: 1px solid var(--line);
 }
 
-/* Matriz ATT&CK: el ámbar marca cuántas veces la he usado */
+/* Matriz ATT&CK: el morado marca cuántas veces la he usado */
 .matrix {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -312,7 +312,7 @@ section {
   padding: 7px 10px;
   border: 0;
   border-radius: 6px;
-  background: color-mix(in srgb, #8f5d14 calc(var(--heat) * 85%), var(--surface));
+  background: color-mix(in srgb, #5b3fa6 calc(var(--heat) * 85%), var(--surface));
 }
 .tech:hover {
   box-shadow: 0 0 0 2px var(--ink);
@@ -691,16 +691,14 @@ input {
   font-weight: 650;
 }
 .ficha-ataque {
-  box-shadow: inset 0 3px 0 var(--ataque);
 }
 .ficha-defensa {
-  box-shadow: inset 0 3px 0 var(--defensa);
 }
 .ficha-maquina a {
   text-decoration-color: var(--defensa);
 }
 
-/* Cadena de ataque (ámbar) */
+/* Cadena de ataque */
 nav.cadena {
   display: block;
   font-size: 16px;
@@ -711,7 +709,6 @@ nav.cadena {
   padding: 24px 26px;
   background: var(--surface);
   border-radius: 12px;
-  border-top: 6px solid var(--ataque);
 }
 .article .cadena-titulo {
   font-size: 18px;
@@ -776,13 +773,12 @@ nav.cadena {
   font-weight: 700;
 }
 
-/* Cómo lo detectaría (turquesa) */
+/* Cómo lo detectaría */
 .deteccion {
   margin-top: 64px;
   padding: 26px 28px 20px;
   background: var(--defensa-suave);
   border-radius: 12px;
-  border-top: 6px solid var(--defensa);
 }
 .article .deteccion h2 {
   color: var(--defensa);
@@ -807,7 +803,7 @@ nav.cadena {
   text-align: left;
   vertical-align: top;
   padding: 10px 14px 10px 0;
-  border-bottom: 1px solid #1f4a46;
+  border-bottom: 1px solid #3a2d63;
 }
 .deteccion thead th {
   font-weight: 700;
@@ -837,7 +833,7 @@ nav.cadena {
 }
 .deteccion pre {
   background: var(--code-bg);
-  border-color: #1f4a46;
+  border-color: #3a2d63;
 }
 .deteccion-nota {
   font-size: 14px;

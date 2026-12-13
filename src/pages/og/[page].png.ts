@@ -12,7 +12,7 @@ const fonts = [
   { name: 'Schibsted Grotesk', data: font('schibsted-grotesk', 'schibsted-grotesk-latin-400-normal.woff'), weight: 400 as const },
 ];
 
-const C = { bg: '#0a101c', line: '#24314a', text: '#e9eef6', muted: '#9ba8be', red: '#f2a93b', blue: '#3cc8b4' };
+const C = { bg: '#0a101c', line: '#24314a', text: '#e9eef6', muted: '#9ba8be', red: '#b794ff', blue: '#b794ff' };
 type Card = { eyebrow: string; title: string; summary: string; tags: string };
 
 export const getStaticPaths = (async () => {
@@ -33,15 +33,14 @@ const el = (type: string, style: Record<string, unknown>, children?: unknown) =>
 export const GET: APIRoute = async ({ props }) => {
   const { eyebrow, title, summary, tags } = props as Card;
   const tree = el('div', { width: 1200, height: 630, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', background: C.bg, fontFamily: 'Schibsted Grotesk', color: C.text }, [
-    el('div', { display: 'flex', height: 14 }, [el('div', { flex: 1, background: C.red }), el('div', { flex: 1, background: C.blue })]),
-    el('div', { display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flex: 1, padding: '56px 72px 60px' }, [
+        el('div', { display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flex: 1, padding: '56px 72px 60px' }, [
       el('div', { display: 'flex', flexDirection: 'column' }, [
         el('div', { fontSize: 26, color: C.muted }, eyebrow),
         el('div', { fontWeight: 800, fontSize: title.length > 28 ? 66 : 92, lineHeight: 1.02, letterSpacing: -2, marginTop: 18 }, title),
         el('div', { fontSize: 32, lineHeight: 1.4, color: C.muted, marginTop: 22, maxWidth: 1000 }, summary),
       ]),
       el('div', { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }, [
-        el('div', { fontSize: 26, color: C.text, maxWidth: 760 }, tags),
+        el('div', { fontSize: 26, color: C.red, maxWidth: 760 }, tags),
         el('div', { fontWeight: 800, fontSize: 32 }, title === 'Daniel Escolar' ? 'daniscv15.github.io' : 'Daniel Escolar'),
       ]),
     ]),
