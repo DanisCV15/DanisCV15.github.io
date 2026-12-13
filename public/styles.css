@@ -4,14 +4,15 @@
    Una sola familia, Schibsted Grotesk (editorial, compacta), y JetBrains Mono solo para código. */
 :root {
   color-scheme: dark;
-  --bg: #0a101c;
-  --surface: #111a2b;
-  --surface-2: #172238;
-  --ink: #e9eef6;
-  --muted: #9ba8be;
-  --line: #24314a;
-  --acento: #b794ff;
-  --acento-suave: #251b40;
+  --bg: #07080f;
+  --surface: #10121d;
+  --surface-2: #171a29;
+  --ink: #eef0f7;
+  --muted: #9da3b8;
+  --line: #262a3d;
+  --acento: #a98bff;
+  --acento-fuerte: #8b5cf6;
+  --acento-suave: #1f1840;
   --ataque: var(--acento);
   --ataque-suave: var(--acento-suave);
   --defensa: var(--acento);
@@ -148,7 +149,8 @@ nav a:hover {
   color: var(--defensa);
 }
 .button.primary {
-  background: var(--ink);
+  background: var(--acento);
+  border-color: var(--acento);
   color: var(--bg);
 }
 .button.primary:hover {
@@ -165,23 +167,30 @@ nav a:hover {
 
 /* Portada */
 .hero {
-  padding: 88px 0 48px;
+  padding: 56px 0 48px;
+}
+.hero-principal {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 56px;
+  align-items: center;
+}
+.hero h1 {
+  font-size: clamp(64px, 10vw, 148px);
+  line-height: 0.88;
+  letter-spacing: -0.055em;
 }
 .hero-rol {
-  font-size: clamp(22px, 2.6vw, 30px);
+  font-size: clamp(20px, 2vw, 25px);
   font-weight: 600;
-  line-height: 1.3;
-  margin: 22px 0 0;
-  max-width: 30ch;
+  line-height: 1.35;
+  margin: 28px 0 0;
+  max-width: 34ch;
 }
 .hero-texto {
-  max-width: 60ch;
-  font-size: 19px;
+  max-width: 52ch;
+  font-size: 17px;
   color: var(--muted);
-  margin: 18px 0 0;
-}
-.hero-credenciales {
-  font-size: 16px;
   margin: 14px 0 0;
 }
 .hero-enlaces {
@@ -189,6 +198,76 @@ nav a:hover {
   gap: 12px;
   flex-wrap: wrap;
   margin: 28px 0 0;
+}
+
+/* Tarjeta perforada: una fila por laboratorio, un punto por paso */
+.perforada {
+  margin: 0;
+  padding: 18px 20px 16px;
+  background: var(--surface);
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px var(--line), 0 30px 80px -40px #8b5cf680;
+}
+.perforada ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.perforada a {
+  display: grid;
+  grid-template-columns: 9.5em 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.perforada a:hover,
+.perforada a:focus-visible {
+  background: var(--acento-suave);
+  color: var(--ink);
+}
+.pf-nombre {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pf-puntos {
+  display: flex;
+  gap: 7px;
+}
+.pf-puntos i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--acento);
+}
+.pf-puntos .hueco {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--acento);
+}
+.perforada figcaption {
+  margin-top: 14px;
+  padding: 0 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf-puntos i {
+    animation: perforar 0.5s ease-out backwards;
+    animation-delay: calc(var(--fila) * 45ms + 150ms);
+  }
+}
+@keyframes perforar {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
 }
 
 /* Las dos lecturas de la portada: ataque y defensa. Son botones: eligen cómo se leen
@@ -303,6 +382,79 @@ body[data-lectura="defensa"] .lectura-defensa {
 section {
   padding: 72px 0;
   border-top: 1px solid var(--line);
+}
+
+/* Observatorio: el proyecto principal, a lo grande */
+.observatorio {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 40px 48px;
+  align-items: center;
+  margin: 24px 0 8px;
+  padding: 56px;
+  background: radial-gradient(120% 90% at 100% 0%, #2a1d5c 0%, var(--surface) 55%);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.obs-etiqueta {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--acento);
+}
+.observatorio h2 {
+  font-size: clamp(44px, 6vw, 84px);
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  margin: 0;
+}
+.obs-pregunta {
+  margin: 20px 0 0;
+  font-size: clamp(19px, 1.8vw, 23px);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.obs-texto {
+  margin: 14px 0 0;
+  color: var(--muted);
+}
+.obs-captura {
+  display: block;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #3b2f6e, 0 40px 80px -30px #000;
+  transform: perspective(1600px) rotateY(-6deg);
+}
+.obs-captura img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.obs-claves {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.obs-claves li {
+  padding: 20px 22px;
+  background: #0b0d16cc;
+  border-radius: 14px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.obs-claves strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 17px;
+  color: var(--ink);
+}
+#laboratorios .lados {
+  margin: 28px 0 8px;
 }
 
 /* Proyectos */
@@ -458,15 +610,24 @@ input {
   gap: 14px;
   margin-top: 16px;
 }
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 0 0 20px;
+/* Lista compacta: una fila por máquina */
+.grid.lista {
+  grid-template-columns: 1fr;
+  gap: 0;
   background: var(--surface);
-  border-radius: 12px;
+  border-radius: 14px;
   overflow: hidden;
+}
+.card {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.9fr) 2.6fr auto;
+  gap: 28px;
+  align-items: center;
+  padding: 18px 24px;
   text-decoration: none;
+}
+.card + .card {
+  border-top: 1px solid var(--line);
 }
 .card:hover,
 .card:focus-visible {
@@ -474,37 +635,55 @@ input {
   background: var(--surface-2);
 }
 .card:hover .card-title {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  color: var(--acento);
 }
 .card[hidden] {
   display: none;
 }
-.card-thumb {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 2 / 1;
-  background: var(--code-bg);
-}
-.card-texto {
-  flex: 1;
-  padding: 0 20px;
-}
 .card .card-title {
-  font-size: 21px;
-  margin: 0 0 6px;
+  font-size: 20px;
+  margin: 0;
+}
+.card-sistema {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--muted);
 }
 .card-texto p {
   margin: 0;
   font-size: 16px;
   color: var(--muted);
 }
+.card-texto p:first-child {
+  color: var(--ink);
+}
 .card .tags {
   font-size: 14px;
-  margin-top: 8px;
-  color: var(--ink);
-  opacity: 0.8;
+  margin-top: 4px;
+}
+.mini-cadena {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 120px;
+  justify-content: flex-end;
+}
+.mini-cadena i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--acento);
+}
+.mini-cadena .hueco {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--acento);
+}
+body[data-lectura="defensa"] .mini-cadena i:not(.hueco) {
+  background: var(--line);
+}
+body[data-lectura="defensa"] .mini-cadena .hueco {
+  background: var(--acento);
+  box-shadow: none;
 }
 .card .hit {
   display: block;
@@ -1119,19 +1298,29 @@ footer {
 
 @media (max-width: 900px) {
   .hero {
-    padding: 56px 0 36px;
+    padding: 48px 0 36px;
+  }
+  .hero-principal {
+    grid-template-columns: 1fr;
+    gap: 40px;
   }
   .lados,
   .split,
-  .feature {
+  .feature,
+  .observatorio,
+  .obs-claves {
     grid-template-columns: 1fr;
   }
   .split,
   .feature {
     gap: 28px;
   }
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
+  .card {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .mini-cadena {
+    justify-content: flex-start;
   }
 }
 @media (max-width: 560px) {
@@ -1157,6 +1346,12 @@ footer {
   }
   .lado {
     padding: 22px 20px;
+  }
+  .observatorio {
+    padding: 28px 20px;
+  }
+  .obs-captura {
+    transform: none;
   }
   .grid {
     grid-template-columns: 1fr;

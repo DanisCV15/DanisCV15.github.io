@@ -9,6 +9,15 @@ const labs = (await getCollection('labs')).sort((a, b) => a.data.order - b.data.
 const proyectos = (await getCollection('proyectos')).sort((a, b) => a.data.order - b.data.order);
 const total = labs.length;
 const detecciones = (await getCollection('deteccion')).length;
+// Tarjeta perforada de la portada: una fila por laboratorio, un punto por paso de ataque
+// y un círculo hueco si tiene detección.
+const conDeteccion = new Set((await getCollection('deteccion')).map((d) => d.id));
+const perforada = labs.filter((l) => l.data.cadena.length).map((l) => ({
+  id: l.id,
+  nombre: l.data.kind !== 'Laboratorio' ? 'SOC en Windows' : (l.data.cardTitle ?? l.data.title).replace(/ · .*/, ''),
+  pasos: l.data.cadena.length,
+  det: conDeteccion.has(l.id),
+}));
 
 const linkedin = AUTHOR.linkedin;
 // Etiquetas que aparecen en al menos dos laboratorios, de más a menos usadas.
@@ -52,10 +61,52 @@ const jsonld = {
 >
   <div class="wrap">
     <header class="hero">
-      <h1>Daniel Escolar</h1>
-      <p class="hero-rol">Técnico en ciberseguridad. Trabajo tanto en SOC como en pentesting.</p>
-      <p class="hero-texto">Vengo del desarrollo web, así que me gusta entender cómo está hecha una aplicación antes de buscar por dónde falla. eJPTv2, Técnico Superior en DAW y SOC Level 1 de TryHackMe en curso.</p>
-      <p class="hero-enlaces"><a class="button primary" href={linkedin}>LinkedIn</a> <a class="button" href="https://github.com/DanisCV15">GitHub</a></p>
+      <div class="hero-principal">
+        <div class="hero-intro">
+          <h1>Daniel<br>Escolar</h1>
+          <p class="hero-rol">Técnico en ciberseguridad. Trabajo tanto en SOC como en pentesting: entro en las máquinas y después explico cómo me habrían cazado.</p>
+          <p class="hero-texto">Vengo del desarrollo web. eJPTv2, Técnico Superior en DAW y SOC Level 1 de TryHackMe en curso.</p>
+          <p class="hero-enlaces"><a class="button primary" href={linkedin}>LinkedIn</a> <a class="button" href="https://github.com/DanisCV15">GitHub</a></p>
+        </div>
+        <figure class="perforada">
+          <ol>
+            {perforada.map((f, i) => (
+              <li style={`--fila:${i}`}>
+                <a href={`lab-${f.id}.html`}>
+                  <span class="pf-nombre">{f.nombre}</span>
+                  <span class="pf-puntos" role="img" aria-label={`${f.pasos} pasos de ataque${f.det ? ' y su detección' : ''}`}>
+                    {Array.from({ length: f.pasos }, () => <i></i>)}{f.det && <i class="hueco"></i>}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+          <figcaption>Cada fila, una máquina. Cada punto, un paso del ataque. El círculo hueco, la regla que lo habría detectado.</figcaption>
+        </figure>
+      </div>
+    </header>
+
+    <section id="proyectos" class="observatorio" aria-labelledby="proyectos-titulo">
+      <div class="obs-cabecera">
+        <p class="obs-etiqueta">Mi proyecto principal, en producción</p>
+        <h2 id="proyectos-titulo">Observatorio</h2>
+        <p class="obs-pregunta">De todo lo que se publica sobre seguridad, ¿qué afecta de verdad a mis servidores?</p>
+        <p class="obs-texto">Observatorio lo responde cada día. Cruza el software instalado en servidores Linux con OSV, CISA KEV, EPSS y CVSS 4.0, prioriza cada caso y solo avisa de lo que ha confirmado en el propio servidor. Lo he diseñado y programado de principio a fin, y vigila servidores reales en la red de la oficina.</p>
+        <p class="hero-enlaces"><a class="button primary" href="proyecto-observatorio.html">Ver el proyecto</a> <a class="button" href="https://github.com/DanisCV15/observatorio-demo">Demo pública</a></p>
+      </div>
+      <a class="obs-captura" href="proyecto-observatorio.html" tabindex="-1" aria-hidden="true">
+        <img src="/shot-observatorio-prioridades.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+      </a>
+      <ul class="obs-claves">
+        <li><strong>Confirma antes de avisar.</strong> Compara versiones con rpm o dpkg en el servidor, busca el CVE en el registro de cambios del paquete y tiene en cuenta KernelCare.</li>
+        <li><strong>SSH de solo lectura.</strong> Cuenta sin sudo, cada consulta validada por su huella SHA256 y cuatro comprobaciones antes de conectar.</li>
+        <li><strong>Hecho para producción.</strong> Servicio endurecido con systemd, despliegue con vuelta atrás automática y 24 baterías de pruebas.</li>
+      </ul>
+    </section>
+
+    <section id="laboratorios" aria-labelledby="laboratorios-titulo">
+      <h2 id="laboratorios-titulo">Laboratorios</h2>
+      <p class="lead">Cada máquina se puede leer de dos formas: cómo entré o cómo lo habría detectado. Elige el lado. Las {detecciones} reglas también están juntas en <a href="detecciones.html">Detecciones</a>.</p>
       <div class="lados" role="group" aria-label="Cómo leer los laboratorios">
         <button type="button" class="lado" data-lectura="ataque" aria-pressed="true">
           <svg class="lado-icono" viewBox="0 0 120 24" aria-hidden="true"><line x1="10" y1="12" x2="110" y2="12"/><circle cx="12" cy="12" r="8"/><circle cx="60" cy="12" r="8"/><circle cx="108" cy="12" r="8"/></svg>
@@ -69,16 +120,6 @@ const jsonld = {
           <span class="lado-texto">Las mismas máquinas vistas desde el SOC: qué rastro deja cada ataque y la regla que lo caza.</span>
           <span class="lado-accion">Leer como analista</span>
         </button>
-      </div>
-    </header>
-
-    <section id="laboratorios" aria-labelledby="laboratorios-titulo">
-      <h2 id="laboratorios-titulo">Laboratorios</h2>
-      <p class="lead">Cada máquina se puede leer de dos formas: cómo entré o cómo lo habría detectado. Las {detecciones} reglas están juntas en <a href="detecciones.html">Detecciones</a>.</p>
-      <div class="lectura" role="group" aria-label="Leer los laboratorios como">
-        <span>Leer como</span>
-        <button type="button" data-lectura="ataque" aria-pressed="true">atacante</button>
-        <button type="button" data-lectura="defensa" aria-pressed="false">analista</button>
       </div>
       <div class="toolbar">
         <input id="search" type="search" aria-label="Buscar laboratorios" placeholder="Buscar en el texto: máquina, técnica, comando…">
@@ -94,27 +135,11 @@ const jsonld = {
       </nav>
       <p id="filtro-tecnica" class="filter-chip" hidden>Técnica <b></b> <button type="button">Quitar filtro</button></p>
       <p id="count" role="status" aria-live="polite">{total} laboratorios</p>
-      <div class="grid">
+      <div class="grid lista">
         {labs.map((lab) => <LabCard lab={lab} />)}
       </div>
       <p id="empty" hidden class="muted">No hay laboratorios que coincidan. Prueba otra búsqueda.</p>
       <noscript><p class="notice">El catálogo completo está disponible. Activa JavaScript para utilizar la búsqueda y los filtros.</p></noscript>
-    </section>
-
-    <section id="proyectos" aria-labelledby="proyectos-titulo">
-      <h2 id="proyectos-titulo">Proyectos</h2>
-      {proyectos.map(({ id, data }) => (
-        <a class="feature" href={`proyecto-${id}.html`}>
-          <div class="feature-text">
-            <p class="meta">{data.kind}, {data.year}</p>
-            <h3>{data.cardTitle}</h3>
-            <p>{data.cardSummary}</p>
-            <p class="meta">{data.cardTags.replaceAll(' · ', ', ')}</p>
-            <span class="read">{data.readLabel}</span>
-          </div>
-          <img src={`/${data.cardImage}`} alt={data.cardImageAlt} width="960" height="475" loading="lazy" decoding="async">
-        </a>
-      ))}
     </section>
 
     <section id="tecnicas" aria-labelledby="tecnicas-titulo">

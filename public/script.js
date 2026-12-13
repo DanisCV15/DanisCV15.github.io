@@ -69,7 +69,7 @@ function render() {
       if (!hit) {
         hit = document.createElement("span");
         hit.className = "hit";
-        card.querySelector(".card-title").after(hit);
+        card.querySelector(".card-texto").prepend(hit);
       }
       hit.innerHTML = "…" + excerpt + "…"; // Pagefind devuelve el texto escapado con <mark>
     } else if (hit) {
@@ -129,7 +129,7 @@ system.addEventListener("change", render);
 onInput();
 
 // Dos lecturas de los laboratorios: ataque (cómo entré) o defensa (qué lo delata).
-// Los bloques de la portada y la barra de la lista cambian la misma preferencia.
+// Los dos bloques de la cabecera de Laboratorios eligen cuál se ve.
 const lecturaBtns = [...document.querySelectorAll("button[data-lectura]")];
 function setLectura(modo) {
   document.body.dataset.lectura = modo;
@@ -138,7 +138,6 @@ function setLectura(modo) {
 for (const b of lecturaBtns) {
   b.addEventListener("click", () => {
     setLectura(b.dataset.lectura);
-    if (b.classList.contains("lado")) document.querySelector("#laboratorios").scrollIntoView();
   });
 }
 setLectura("ataque");
