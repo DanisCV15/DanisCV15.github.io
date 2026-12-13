@@ -17,7 +17,7 @@ const steps = cadena.map((paso, i) => {
 ---
 {steps.length > 0 && (
   <nav class="cadena" aria-labelledby="cadena-titulo" data-pagefind-ignore>
-    <p class="meta" id="cadena-titulo">{defensive ? 'Técnica detectada · MITRE ATT&CK' : 'Cadena de ataque · MITRE ATT&CK'}</p>
+    <h2 class="cadena-titulo" id="cadena-titulo">{defensive ? 'Técnica detectada en MITRE ATT&CK' : 'Cadena de ataque en MITRE ATT&CK'}</h2>
     <ol>
       {steps.map((s) => (
         <li>
@@ -25,7 +25,7 @@ const steps = cadena.map((paso, i) => {
           <ul class="cadena-tecnicas">
             {s.tecnicas.map((id) => (
               <li>
-                <a href={techniqueUrl(id)} target="_blank" rel="noopener" title={`${tacticName(TECHNIQUES[id].tactica)} · ${TECHNIQUES[id].nombre} (se abre en MITRE ATT&CK)`}>
+                <a href={techniqueUrl(id)} target="_blank" rel="noopener" title={`${tacticName(TECHNIQUES[id].tactica)}: ${TECHNIQUES[id].nombre} (se abre en MITRE ATT&CK)`}>
                   <b>{id}</b> {TECHNIQUES[id].nombre}
                 </a>
               </li>

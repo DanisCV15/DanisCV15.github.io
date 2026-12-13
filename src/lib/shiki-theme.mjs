@@ -1,13 +1,13 @@
-// Tema de resaltado de código con la paleta de la web: papel, tinta y óxido.
-// Todos los colores superan 4,5:1 de contraste sobre el fondo del código.
+// Tema de resaltado de código: tinta azul marino, rojo para palabras clave y azul para
+// funciones y opciones. Todos los colores superan 4,5:1 sobre el fondo del código.
 const c = {
-  bg: '#efebe1',
-  text: '#1c1d20',
-  muted: '#5e6268',
-  accent: '#9c2f1c',
-  warm: '#3d6621',
-  cool: '#1f5583',
-  rose: '#7f2856',
+  bg: '#f6f8fb',
+  text: '#13203a',
+  muted: '#58637a',
+  accent: '#b30e29',
+  warm: '#2f6b1f',
+  cool: '#1a4fd6',
+  rose: '#7a2a87',
 };
 
 export default {
@@ -23,6 +23,6 @@ export default {
     { scope: ['constant.numeric', 'constant.language', 'constant.character', 'variable.other.constant'], settings: { foreground: c.rose } },
     { scope: ['variable.parameter', 'variable.other.normal.shell', 'punctuation.definition.variable', 'constant.other.option'], settings: { foreground: c.cool } },
     { scope: ['entity.name.tag', 'entity.other.attribute-name', 'support.type.property-name'], settings: { foreground: c.accent } },
-    { scope: ['keyword.operator', 'punctuation'], settings: { foreground: '#45484e' } },
+    { scope: ['keyword.operator', 'punctuation'], settings: { foreground: '#3c475c' } },
   ],
 };

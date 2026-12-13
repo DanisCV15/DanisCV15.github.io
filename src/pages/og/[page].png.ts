@@ -8,23 +8,22 @@ import { Resvg } from '@resvg/resvg-js';
 
 const font = (pkg: string, file: string) => fs.readFileSync(`node_modules/@fontsource/${pkg}/files/${file}`);
 const fonts = [
-  { name: 'Source Serif 4', data: font('source-serif-4', 'source-serif-4-latin-600-normal.woff'), weight: 600 as const },
-  { name: 'IBM Plex Sans', data: font('ibm-plex-sans', 'ibm-plex-sans-latin-400-normal.woff'), weight: 400 as const },
-  { name: 'IBM Plex Mono', data: font('ibm-plex-mono', 'ibm-plex-mono-latin-400-normal.woff'), weight: 400 as const },
+  { name: 'Archivo', data: font('archivo', 'archivo-latin-900-normal.woff'), weight: 900 as const },
+  { name: 'Archivo', data: font('archivo', 'archivo-latin-400-normal.woff'), weight: 400 as const },
 ];
 
-const C = { bg: '#f4f1ea', line: '#d8d2c4', text: '#1c1d20', muted: '#585c63', accent: '#9c2f1c' };
+const C = { bg: '#eef1f5', line: '#cdd4de', text: '#13203a', muted: '#4e5a6e', red: '#c8102e', blue: '#1a4fd6' };
 type Card = { eyebrow: string; title: string; summary: string; tags: string };
 
 export const getStaticPaths = (async () => {
   const labs = await getCollection('labs');
   const pages = labs.map(({ id, data }) => ({
     params: { page: `lab-${id}` },
-    props: { eyebrow: `${data.system} · ${data.kind}`, title: data.cardTitle ?? data.title, summary: data.cardSummary ?? data.summary, tags: data.tags.join(' · ') },
+    props: { eyebrow: `${data.kind} de ${data.system}`, title: data.cardTitle ?? data.title, summary: data.cardSummary ?? data.summary, tags: data.tags.join(', ') },
   }));
   pages.push({
     params: { page: 'index' },
-    props: { eyebrow: 'Ciberseguridad · SOC y Blue Team', title: 'Daniel Escolar', summary: `${labs.length} laboratorios explicados paso a paso, con la cadena ATT&CK y cómo detectaría cada ataque.`, tags: 'Laboratorios · Detección · Proyectos propios' },
+    props: { eyebrow: 'Técnico en ciberseguridad, SOC y pentesting', title: 'Daniel Escolar', summary: `${labs.length} laboratorios explicados paso a paso: cómo entré y qué rastro habría dejado cada ataque.`, tags: 'Ataque y detección en cada laboratorio' },
   });
   return pages;
 }) satisfies GetStaticPaths;
@@ -33,15 +32,18 @@ const el = (type: string, style: Record<string, unknown>, children?: unknown) =>
 
 export const GET: APIRoute = async ({ props }) => {
   const { eyebrow, title, summary, tags } = props as Card;
-  const tree = el('div', { width: 1200, height: 630, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: C.bg, padding: '64px 72px', fontFamily: 'IBM Plex Sans', color: C.text, borderLeft: `14px solid ${C.accent}` }, [
-    el('div', { display: 'flex', flexDirection: 'column' }, [
-      el('div', { fontFamily: 'IBM Plex Mono', fontSize: 24, color: C.muted }, eyebrow),
-      el('div', { fontFamily: 'Source Serif 4', fontWeight: 600, fontSize: title.length > 28 ? 64 : 84, lineHeight: 1.08, marginTop: 24 }, title),
-      el('div', { fontSize: 32, lineHeight: 1.4, color: C.muted, marginTop: 24, maxWidth: 1000 }, summary),
-    ]),
-    el('div', { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: `1px solid ${C.line}`, paddingTop: 26 }, [
-      el('div', { fontFamily: 'IBM Plex Mono', fontSize: 24, color: C.accent, maxWidth: 760 }, tags),
-      el('div', { fontFamily: 'Source Serif 4', fontWeight: 600, fontSize: 32 }, 'Daniel Escolar'),
+  const tree = el('div', { width: 1200, height: 630, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', background: C.bg, fontFamily: 'Archivo', color: C.text }, [
+    el('div', { display: 'flex', height: 14 }, [el('div', { flex: 1, background: C.red }), el('div', { flex: 1, background: C.blue })]),
+    el('div', { display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flex: 1, padding: '56px 72px 60px' }, [
+      el('div', { display: 'flex', flexDirection: 'column' }, [
+        el('div', { fontSize: 26, color: C.muted }, eyebrow),
+        el('div', { fontWeight: 900, fontSize: title.length > 28 ? 66 : 92, lineHeight: 1.02, letterSpacing: -2, marginTop: 18 }, title),
+        el('div', { fontSize: 32, lineHeight: 1.4, color: C.muted, marginTop: 22, maxWidth: 1000 }, summary),
+      ]),
+      el('div', { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }, [
+        el('div', { fontSize: 26, color: C.text, maxWidth: 760 }, tags),
+        el('div', { fontWeight: 900, fontSize: 32 }, title === 'Daniel Escolar' ? 'daniscv15.github.io' : 'Daniel Escolar'),
+      ]),
     ]),
   ]);
   const svg = await satori(tree as any, { width: 1200, height: 630, fonts });

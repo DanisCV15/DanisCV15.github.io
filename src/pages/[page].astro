@@ -35,7 +35,6 @@ const url = new URL(`${page}.html`, Astro.site).href;
 
 const title = d.pageTitle ?? `${d.title} · Daniel Escolar`;
 const description = d.description ?? `${d.title} — Laboratorios de ciberseguridad de Daniel Escolar.`;
-const eyebrow = d.eyebrow ?? `${d.system} · ${d.kind}`;
 const back = isLab
   ? { href: 'index.html#laboratorios', top: '← Todos los laboratorios', bottom: '← Volver a los laboratorios' }
   : { href: 'index.html#proyectos', top: '← Todos los proyectos', bottom: '← Volver a los proyectos' };
@@ -58,12 +57,11 @@ const jsonld = {
 ---
 <Base title={title} description={description} og={og} jsonld={jsonld} mainClass="article" searchable>
   <a class="muted" href={back.href} data-pagefind-ignore>{back.top}</a>
-  <p class="meta">{eyebrow}</p>
   <h1>{d.title}</h1>
   <p class="lead">{d.summary}</p>
   {isLab && !d.tagLine
-    ? <p class="tag tag-links">{d.tags.map((t: string, i: number) => <>{i > 0 && ' · '}<a href={tagHref(t)}>{t}</a></>)}</p>
-    : <p class="tag">{d.tagLine}</p>}
+    ? <ul class="fichas"><li>{d.system}</li>{d.tags.map((t: string) => <li><a href={tagHref(t)}>{t}</a></li>)}</ul>
+    : <p class="ficha-linea">{(d.tagLine as string).replaceAll(' · ', ', ')}</p>}
   {isLab && <AttackChain cadena={d.cadena} headings={headings} defensive={d.kind !== 'Laboratorio'} />}
   {toc.length > 2 && (
     <aside class="toc" aria-labelledby="toc-titulo" data-pagefind-ignore>

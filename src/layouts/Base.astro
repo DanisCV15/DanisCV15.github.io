@@ -1,12 +1,8 @@
 ---
 // Fuentes servidas desde la propia web (sin peticiones a Google): solo el subconjunto
 // latino y los pesos que usa el CSS. Las dos más visibles se precargan para evitar saltos.
-import '@fontsource/ibm-plex-sans/latin-400.css';
-import '@fontsource/ibm-plex-sans/latin-600.css';
-import '@fontsource/ibm-plex-mono/latin-400.css';
-import '@fontsource/source-serif-4/latin-600.css';
-import plexSans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
-import serif600 from '@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff2?url';
+import '@fontsource-variable/archivo/wdth.css';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -44,8 +40,7 @@ const abs = (p: string) => new URL(p, Astro.site).href;
   <title>{title}</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="sitemap" href="/sitemap-index.xml">
-  <link rel="preload" href={plexSans400} as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href={serif600} as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   {jsonld && <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...jsonld })} />}
 </head>

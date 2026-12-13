@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import LabCard from '../components/LabCard.astro';
 import { AUTHOR, personJsonLd, slugify, tagHref } from '../lib/site';
@@ -9,6 +9,9 @@ const labs = (await getCollection('labs')).sort((a, b) => a.data.order - b.data.
 const proyectos = (await getCollection('proyectos')).sort((a, b) => a.data.order - b.data.order);
 const total = labs.length;
 const detecciones = (await getCollection('deteccion')).length;
+// Laboratorio de la portada: su cadena de ataque frente a lo que lo habría delatado.
+const destacado = labs.find((l) => l.id === 'broker')!;
+const destacadoDet = (await getEntry('deteccion', 'broker'))!.data;
 const linkedin = AUTHOR.linkedin;
 // Etiquetas que aparecen en al menos dos laboratorios, de más a menos usadas.
 const tagCounts = new Map<string, { name: string; n: number }>();
@@ -52,19 +55,43 @@ const jsonld = {
   <div class="wrap">
     <header class="hero">
       <h1>Daniel Escolar</h1>
-      <p class="lead">Me estoy formando para trabajar en un SOC. Vengo del desarrollo web, así que me gusta entender cómo está hecha una aplicación antes de buscar por dónde falla.</p>
-      <p>Aquí documento las máquinas que resuelvo. En cada una explico cómo entré y qué rastro habría dejado el ataque, con una regla de detección propuesta. Los proyectos son herramientas que uso de verdad.</p>
-      <ul class="hechos">
-        <li>eJPTv2</li>
-        <li>Técnico Superior en DAW</li>
-        <li>SOC Level 1 en TryHackMe, en curso</li>
-      </ul>
-      <p class="enlaces"><a href={linkedin}>LinkedIn</a> <a href="https://github.com/DanisCV15">GitHub</a></p>
+      <p class="hero-rol">Técnico en ciberseguridad. Trabajo tanto en SOC como en pentesting.</p>
+      <p class="hero-texto">Vengo del desarrollo web, así que me gusta entender cómo está hecha una aplicación antes de buscar por dónde falla. Aquí documento las máquinas que resuelvo: cómo entré y qué rastro habría dejado el ataque.</p>
+      <p class="hero-credenciales">eJPTv2, Técnico Superior en DAW y SOC Level 1 de TryHackMe en curso.</p>
+      <p class="hero-enlaces"><a class="button primary" href={linkedin}>LinkedIn</a> <a class="button" href="https://github.com/DanisCV15">GitHub</a></p>
     </header>
+
+    <section class="duelo" aria-labelledby="duelo-titulo">
+      <div class="duelo-cabecera">
+        <h2 id="duelo-titulo">{destacado.data.title}, desde los dos lados</h2>
+        <a href={`lab-${destacado.id}.html`}>Leer el laboratorio completo</a>
+      </div>
+      <div class="duelo-columnas">
+        <div class="duelo-ataque">
+          <h3>Cómo entré</h3>
+          <ol>
+            {destacado.data.cadena.map((paso) => (
+              <li>
+                <strong>{paso.seccion}</strong>
+                <span class="duelo-tecnicas">{paso.tecnicas.join(', ')}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="duelo-defensa">
+          <h3>Qué lo habría delatado</h3>
+          <ul>
+            {destacadoDet.senales.map((s) => (
+              <li><strong>{s.fase}.</strong> {s.buscar} <span class="duelo-fuente">{s.fuente}</span></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
 
     <section id="tecnicas" aria-labelledby="tecnicas-titulo">
       <h2 id="tecnicas-titulo">Lo que he practicado, técnica a técnica</h2>
-      <p class="lead">Cada paso de los {mappedLabs} laboratorios está mapeado a MITRE ATT&CK: {techCount.size} técnicas en total. Cuanto más oscura la casilla, en más laboratorios aparece. Pulsa una para ver dónde la usé.</p>
+      <p class="lead">Cada paso de los {mappedLabs} laboratorios está mapeado a MITRE ATT&CK: {techCount.size} técnicas en total. Cuanto más intenso el rojo, en más laboratorios aparece. Pulsa una para ver dónde la usé.</p>
       <div class="matrix">
         {matrix.map((t) => (
           <div class="matrix-col">
@@ -91,10 +118,10 @@ const jsonld = {
       {proyectos.map(({ id, data }) => (
         <a class="feature" href={`proyecto-${id}.html`}>
           <div class="feature-text">
-            <p class="meta">{data.kind} · {data.year}</p>
+            <p class="meta">{data.kind}, {data.year}</p>
             <h3>{data.cardTitle}</h3>
             <p>{data.cardSummary}</p>
-            <p class="meta">{data.cardTags}</p>
+            <p class="meta">{data.cardTags.replaceAll(' · ', ', ')}</p>
             <span class="read">{data.readLabel}</span>
           </div>
           <img src={`/${data.cardImage}`} alt={data.cardImageAlt} width="960" height="475" loading="lazy" decoding="async">
@@ -119,7 +146,7 @@ const jsonld = {
       </nav>
       <p id="filtro-tecnica" class="filter-chip" hidden>Técnica <b></b> <button type="button">Quitar filtro</button></p>
       <p id="count" role="status" aria-live="polite">{total} laboratorios</p>
-      <div class="grid">
+      <div class="grid lista">
         {labs.map((lab) => <LabCard lab={lab} />)}
       </div>
       <p id="empty" hidden class="muted">No hay laboratorios que coincidan. Prueba otra búsqueda.</p>
@@ -129,7 +156,7 @@ const jsonld = {
     <section id="perfil" class="split" aria-labelledby="perfil-titulo">
       <div>
         <h2 id="perfil-titulo">Perfil</h2>
-        <p>Busco un primer puesto en SOC o Blue Team. Mi base en desarrollo me ayuda a entender aplicaciones, APIs y los fallos que aparecen en los laboratorios.</p>
+        <p>Trabajo como técnico en ciberseguridad, con un pie en el SOC y otro en el pentesting. Mi base en desarrollo me ayuda a entender aplicaciones, APIs y los fallos que aparecen en los laboratorios.</p>
         <ul class="skills">
           {['Python', 'Django', 'React', 'PostgreSQL', 'Linux', 'Windows', 'Redes'].map((s) => <li class="tag">{s}</li>)}
         </ul>
