@@ -27,6 +27,11 @@
 html {
   scroll-padding-top: 84px;
 }
+@media (max-width: 560px) {
+  html {
+    scroll-padding-top: 104px;
+  }
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -186,7 +191,8 @@ nav a:hover {
   margin: 28px 0 0;
 }
 
-/* Las dos puertas de la portada: ataque y defensa */
+/* Las dos lecturas de la portada: ataque y defensa. Son botones: eligen cómo se leen
+   las tarjetas de los laboratorios. El elegido se marca con un contorno morado. */
 .lados {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -196,39 +202,101 @@ nav a:hover {
 .lado {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 28px 30px;
+  gap: 10px;
+  padding: 26px 28px 28px;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
   background: var(--surface);
-  border-radius: 14px;
-  text-decoration: none;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  cursor: pointer;
 }
-.puerta-ataque {
+.lado:hover {
+  background: var(--surface-2);
 }
-.puerta-defensa {
+.lado[aria-pressed="true"] {
+  border-color: var(--acento);
+  background: var(--acento-suave);
 }
-.lado h2 {
-  font-size: clamp(26px, 3vw, 34px);
-  margin: 0;
+.lado-icono {
+  width: 120px;
+  height: 24px;
+  margin-bottom: 6px;
 }
-.puerta-ataque h2 {
-  color: var(--ataque);
+.lado-icono line {
+  stroke: var(--line);
+  stroke-width: 3;
 }
-.puerta-defensa h2 {
-  color: var(--defensa);
+.lado-icono circle {
+  fill: var(--acento);
 }
-.lado p {
-  margin: 0;
+.lado-icono .hueco {
+  fill: var(--surface);
+  stroke: var(--acento);
+  stroke-width: 3;
+}
+.lado[aria-pressed="true"] .lado-icono .hueco {
+  fill: var(--acento-suave);
+}
+.lado-titulo {
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--acento);
+}
+.lado-texto {
   color: var(--muted);
   flex: 1;
 }
-.lado span {
+.lado-accion {
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.lado:hover {
-  color: inherit;
-  background: var(--surface-2);
+.lado[aria-pressed="true"] .lado-accion {
+  text-decoration: none;
+  color: var(--acento);
+}
+
+/* Barra de lectura sobre la lista */
+.lectura {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 18px 0 4px;
+  padding: 4px 4px 4px 16px;
+  background: var(--surface);
+  border-radius: 999px;
+  font-size: 15px;
+}
+.lectura span {
+  color: var(--muted);
+  margin-right: 6px;
+}
+.lectura button {
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 16px;
+  cursor: pointer;
+}
+.lectura button[aria-pressed="true"] {
+  background: var(--acento);
+  color: var(--bg);
+}
+
+/* Qué texto se ve en cada lectura */
+.lectura-defensa,
+body[data-lectura="defensa"] .lectura-ataque {
+  display: none;
+}
+body[data-lectura="defensa"] .lectura-defensa {
+  display: block;
 }
 
 /* Secciones */
@@ -413,40 +481,19 @@ input {
   display: none;
 }
 .card-thumb {
-  aspect-ratio: 2 / 1;
-  background: var(--code-bg);
-  overflow: hidden;
-}
-.card-thumb span {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--muted);
-}
-.card-thumb img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-.card-texto,
-.card-lados {
-  padding: 0 20px;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  background: var(--code-bg);
 }
 .card-texto {
   flex: 1;
-}
-.card-meta {
-  font-size: 14px;
-  color: var(--muted);
-  margin: 0 0 4px !important;
+  padding: 0 20px;
 }
 .card .card-title {
   font-size: 21px;
-  margin: 0 0 4px;
+  margin: 0 0 6px;
 }
 .card-texto p {
   margin: 0;
@@ -455,27 +502,9 @@ input {
 }
 .card .tags {
   font-size: 14px;
-  margin-top: 4px;
-}
-.card-lados {
-  display: flex;
-  gap: 6px;
-  margin: 0;
-}
-.lado-ataque,
-.lado-defensa {
-  font-size: 13px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 999px;
-}
-.lado-ataque {
-  color: var(--ataque);
-  background: var(--ataque-suave);
-}
-.lado-defensa {
-  color: var(--defensa);
-  background: var(--defensa-suave);
+  margin-top: 8px;
+  color: var(--ink);
+  opacity: 0.8;
 }
 .card .hit {
   display: block;
@@ -840,6 +869,59 @@ nav.cadena {
   color: var(--muted);
 }
 
+/* Página de detecciones */
+.detecciones-pagina {
+  border-top: 0;
+  padding-top: 64px;
+}
+.detecciones-pagina h1 {
+  font-size: clamp(44px, 7vw, 80px);
+  margin-bottom: 18px;
+}
+.tabla-detecciones {
+  overflow-x: auto;
+  margin-top: 32px;
+  background: var(--surface);
+  border-radius: 14px;
+}
+.tabla-detecciones table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.tabla-detecciones th,
+.tabla-detecciones td {
+  text-align: left;
+  vertical-align: top;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.tabla-detecciones tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.tabla-detecciones thead th {
+  font-weight: 700;
+  color: var(--muted);
+}
+.tabla-detecciones tbody th a {
+  font-size: 17px;
+  font-weight: 750;
+}
+.tabla-detecciones tbody th span,
+.tabla-detecciones td span:not(.formato) {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.tabla-detecciones td:last-child {
+  color: var(--muted);
+  min-width: 200px;
+}
+.tabla-detecciones tbody tr:hover {
+  background: var(--surface-2);
+}
+
 /* Índice lateral (pantallas anchas) */
 .toc {
   display: none;
@@ -1057,11 +1139,15 @@ footer {
     font-size: 16px;
   }
   .nav .wrap {
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 12px 0 10px;
   }
   nav {
+    width: 100%;
+    justify-content: space-between;
     gap: 12px;
-    font-size: 14px;
+    font-size: 15px;
   }
   .brand {
     font-size: 15px;

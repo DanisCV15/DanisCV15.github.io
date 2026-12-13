@@ -56,23 +56,30 @@ const jsonld = {
       <p class="hero-rol">Técnico en ciberseguridad. Trabajo tanto en SOC como en pentesting.</p>
       <p class="hero-texto">Vengo del desarrollo web, así que me gusta entender cómo está hecha una aplicación antes de buscar por dónde falla. eJPTv2, Técnico Superior en DAW y SOC Level 1 de TryHackMe en curso.</p>
       <p class="hero-enlaces"><a class="button primary" href={linkedin}>LinkedIn</a> <a class="button" href="https://github.com/DanisCV15">GitHub</a></p>
-      <div class="lados">
-        <a class="lado puerta-ataque" href="#laboratorios">
-          <h2>Ataque</h2>
-          <p>{total - 1} máquinas de Hack The Box, Hack4u y otras plataformas, explicadas paso a paso: cómo entré y cómo escalé, con cada paso mapeado a MITRE ATT&CK.</p>
-          <span>Ver los laboratorios</span>
-        </a>
-        <a class="lado puerta-defensa" href="lab-windows-blue-team.html">
-          <h2>Defensa</h2>
-          <p>Cada máquina termina con cómo la detectaría: qué logs mirar y una regla en Sigma, auditd o ES|QL. Además, un laboratorio de SOC en Windows con LimaCharlie y Defender.</p>
-          <span>Ver el laboratorio de SOC</span>
-        </a>
+      <div class="lados" role="group" aria-label="Cómo leer los laboratorios">
+        <button type="button" class="lado" data-lectura="ataque" aria-pressed="true">
+          <svg class="lado-icono" viewBox="0 0 120 24" aria-hidden="true"><line x1="10" y1="12" x2="110" y2="12"/><circle cx="12" cy="12" r="8"/><circle cx="60" cy="12" r="8"/><circle cx="108" cy="12" r="8"/></svg>
+          <span class="lado-titulo">Ataque</span>
+          <span class="lado-texto">{total - 1} máquinas de Hack The Box, Hack4u y otras plataformas: cómo entré y cómo escalé, paso a paso.</span>
+          <span class="lado-accion">Leer como atacante</span>
+        </button>
+        <button type="button" class="lado" data-lectura="defensa" aria-pressed="false">
+          <svg class="lado-icono" viewBox="0 0 120 24" aria-hidden="true"><line x1="10" y1="12" x2="110" y2="12"/><circle cx="12" cy="12" r="8"/><circle cx="60" cy="12" r="8"/><circle class="hueco" cx="108" cy="12" r="8"/></svg>
+          <span class="lado-titulo">Defensa</span>
+          <span class="lado-texto">Las mismas máquinas vistas desde el SOC: qué rastro deja cada ataque y la regla que lo caza.</span>
+          <span class="lado-accion">Leer como analista</span>
+        </button>
       </div>
     </header>
 
     <section id="laboratorios" aria-labelledby="laboratorios-titulo">
       <h2 id="laboratorios-titulo">Laboratorios</h2>
-      <p class="lead">Busca por máquina, técnica o comando. Las marcadas con «Detección» terminan con qué rastro deja el ataque y una regla para cazarlo ({detecciones} de {total}).</p>
+      <p class="lead">Cada máquina se puede leer de dos formas: cómo entré o cómo lo habría detectado. Las {detecciones} reglas están juntas en <a href="detecciones.html">Detecciones</a>.</p>
+      <div class="lectura" role="group" aria-label="Leer los laboratorios como">
+        <span>Leer como</span>
+        <button type="button" data-lectura="ataque" aria-pressed="true">atacante</button>
+        <button type="button" data-lectura="defensa" aria-pressed="false">analista</button>
+      </div>
       <div class="toolbar">
         <input id="search" type="search" aria-label="Buscar laboratorios" placeholder="Buscar en el texto: máquina, técnica, comando…">
         <select id="system" aria-label="Filtrar por sistema">
@@ -137,12 +144,17 @@ const jsonld = {
     <section id="perfil" class="split" aria-labelledby="perfil-titulo">
       <div>
         <h2 id="perfil-titulo">Perfil</h2>
-        <p>Trabajo como técnico en ciberseguridad, con un pie en el SOC y otro en el pentesting. Mi base en desarrollo me ayuda a entender aplicaciones, APIs y los fallos que aparecen en los laboratorios.</p>
+        <p>Trabajo como técnico de ciberseguridad. Mi base en desarrollo me ayuda a entender aplicaciones, APIs y los fallos que aparecen en los laboratorios, y los laboratorios me ayudan a saber qué buscar cuando defiendo.</p>
         <ul class="skills">
           {['Python', 'Django', 'React', 'PostgreSQL', 'Linux', 'Windows', 'Redes'].map((s) => <li class="tag">{s}</li>)}
         </ul>
       </div>
       <div class="experience">
+        <article>
+          <h3>Técnico de ciberseguridad</h3>
+          <p class="meta">Actualidad</p>
+          <p class="muted">Sistemas y seguridad en el día a día de una empresa, con un pie en el SOC y otro en el pentesting.</p>
+        </article>
         <article>
           <h3>Desarrollador web junior en Zaitec Innova</h3>
           <p class="meta">Septiembre a diciembre de 2025</p>

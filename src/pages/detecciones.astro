@@ -1,0 +1,52 @@
+---
+// Índice de todas las detecciones: la lectura de los laboratorios desde el SOC.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const labs = new Map((await getCollection('labs')).map((l) => [l.id, l]));
+const filas = (await getCollection('deteccion'))
+  .map((d) => {
+    const lab = labs.get(d.id)!;
+    return {
+      id: d.id,
+      maquina: lab.data.cardTitle ?? lab.data.title,
+      sistema: lab.data.system,
+      orden: lab.data.order,
+      regla: d.data.regla,
+      fuentes: [...new Set(d.data.senales.map((s) => s.fuente))],
+      resumen: d.data.resumen,
+    };
+  })
+  .sort((a, b) => a.orden - b.orden);
+const formatos = [...new Set(filas.map((f) => f.regla.formato))];
+const cuenta = (fmt: string) => filas.filter((f) => f.regla.formato === fmt).length;
+const title = 'Detecciones · Daniel Escolar';
+const description = `${filas.length} propuestas de detección, una por laboratorio: qué rastro deja cada ataque y una regla en ${formatos.join(', ')}.`;
+---
+<Base title={title} description={description}
+  og={{ type: 'website', title, description, url: new URL('detecciones.html', Astro.site).href, image: 'og/index.png' }}>
+  <div class="wrap">
+    <section class="detecciones-pagina">
+      <h1>Detecciones</h1>
+      <p class="lead">Cada máquina que resuelvo termina con cómo la habría detectado. Aquí están las {filas.length} reglas juntas: {formatos.map((f, i) => <>{i > 0 && (i === formatos.length - 1 ? ' y ' : ', ')}{cuenta(f)} en {f}</>)}.</p>
+      <p class="muted">Son propuestas escritas a partir de cada recorrido. No las he probado contra la telemetría de las máquinas.</p>
+      <div class="tabla-detecciones" role="region" aria-label="Detecciones por máquina" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Máquina</th><th scope="col">Qué detecta</th><th scope="col">Formato</th><th scope="col">Dónde mirar</th></tr>
+          </thead>
+          <tbody>
+            {filas.map((f) => (
+              <tr>
+                <th scope="row"><a href={`lab-${f.id}.html#como-lo-detectaria`}>{f.maquina}</a><span>{f.sistema}</span></th>
+                <td><strong>{f.regla.titulo}</strong><span>{f.resumen}</span></td>
+                <td><span class="formato">{f.regla.formato}</span></td>
+                <td>{f.fuentes.join('; ')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</Base>
