@@ -1,5 +1,5 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { getEntry, type CollectionEntry } from 'astro:content';
 import { thumbUrl } from '../lib/thumbs';
 
 interface Props {
@@ -9,8 +9,8 @@ interface Props {
 }
 const { id, data, body } = Astro.props.lab;
 const Heading = Astro.props.level === 2 ? 'h2' : 'h3';
-const pad = (n: number) => String(n).padStart(2, '0');
 const thumb = thumbUrl(id, body);
+const conDeteccion = Boolean(await getEntry('deteccion', id));
 const tecnicas = [...new Set(data.cadena.flatMap((p) => p.tecnicas))];
 ---
 <a class="card" href={`lab-${id}.html`} data-system={data.system} data-search={data.keywords} data-tecnicas={tecnicas.join(' ')}>
@@ -20,9 +20,9 @@ const tecnicas = [...new Set(data.cadena.flatMap((p) => p.tecnicas))];
       : <span>{data.system} · {data.kind}</span>}
     {data.plataforma && <span class="card-platform">{data.plataforma}</span>}
   </div>
-  <div class="top"><span>{data.system} / {data.kind}</span><span class="number">{pad(data.number)}</span></div>
+  <p class="meta">{data.system} · {data.kind}</p>
   <Heading class="card-title">{data.cardTitle ?? data.title}</Heading>
   <p>{data.cardSummary ?? data.summary}</p>
-  <span class="tags">{data.tags.join(' · ')}</span>
-  <span class="read">{data.readLabel} <span aria-hidden="true">↗</span></span>
+  <p class="meta tags">{data.tags.join(' · ')}</p>
+  {conDeteccion && <span class="con-deteccion">Incluye detección</span>}
 </a>

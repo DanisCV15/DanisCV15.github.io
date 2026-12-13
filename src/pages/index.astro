@@ -8,7 +8,7 @@ import { TACTICS, TECHNIQUES } from '../lib/attack';
 const labs = (await getCollection('labs')).sort((a, b) => a.data.order - b.data.order);
 const proyectos = (await getCollection('proyectos')).sort((a, b) => a.data.order - b.data.order);
 const total = labs.length;
-const pad = (n: number) => String(n).padStart(2, '0');
+const detecciones = (await getCollection('deteccion')).length;
 const linkedin = AUTHOR.linkedin;
 // Etiquetas que aparecen en al menos dos laboratorios, de más a menos usadas.
 const tagCounts = new Map<string, { name: string; n: number }>();
@@ -37,97 +37,34 @@ const jsonld = {
 ---
 <Base
   title="Daniel Escolar · Ciberseguridad y desarrollo"
-  description="Portfolio de Daniel Escolar: ciberseguridad junior, SOC, Blue Team y laboratorios documentados."
+  description="Portfolio de Daniel Escolar: laboratorios de ciberseguridad documentados, con la cadena ATT&CK y una propuesta de detección para cada uno."
   og={{
     type: 'website',
     title: 'Daniel Escolar · Ciberseguridad y desarrollo',
-    description: 'Ciberseguridad junior, SOC y Blue Team: proyectos y laboratorios documentados paso a paso.',
+    description: 'Laboratorios de ciberseguridad explicados paso a paso, con cómo detectaría cada ataque desde un SOC.',
     url: 'https://daniscv15.github.io/',
     image: 'og/index.png',
-    imageAlt: 'Daniel Escolar: ciberseguridad junior, SOC y Blue Team',
+    imageAlt: 'Daniel Escolar: laboratorios de ciberseguridad y su detección',
   }}
   jsonld={jsonld}
-  footer="Daniel Escolar · Ciberseguridad y desarrollo · Laboratorios realizados en entornos de práctica."
+  footer="Daniel Escolar. Todos los laboratorios se hicieron en entornos de práctica."
 >
   <div class="wrap">
     <header class="hero">
-      <div>
-        <p class="eyebrow">Ciberseguridad junior · SOC / Blue Team</p>
-        <h1>Daniel Escolar.<br><span>Entender el ataque.<br>Mejorar la defensa.</span></h1>
-        <p class="lead">Vengo del desarrollo web y sigo formándome en ciberseguridad. Me gusta entender cómo funcionan las aplicaciones, buscar dónde fallan y contar el proceso de las máquinas que voy haciendo.</p>
-        <div class="actions">
-          <a class="button primary" href="#laboratorios">Explorar laboratorios ↘</a>
-          <a class="button" href={linkedin}>Mi LinkedIn ↗</a>
-        </div>
-        <div class="stats">
-          <div><strong>{total}</strong><span>Laboratorios</span></div>
-          <div><strong>eJPTv2</strong><span>Certificación</span></div>
-          <div><strong>DAW</strong><span>Desarrollo web</span></div>
-        </div>
-      </div>
-      <aside class="terminal" aria-label="Áreas de práctica">
-        <div class="terminal-head">~/daniel/portfolio</div>
-        <div class="terminal-body">
-          <p><b>01</b> &nbsp;Observar y enumerar</p>
-          <p><b>02</b> &nbsp;Analizar los hallazgos</p>
-          <p><b>03</b> &nbsp;Validar en el laboratorio</p>
-          <p><b>04</b> &nbsp;Documentar el recorrido</p>
-          <p class="terminal-note">Linux · Windows · Web · Redes</p>
-          <p><b>→</b> Aprender haciendo<span aria-hidden="true"> _</span></p>
-        </div>
-      </aside>
+      <h1>Daniel Escolar</h1>
+      <p class="lead">Me estoy formando para trabajar en un SOC. Vengo del desarrollo web, así que me gusta entender cómo está hecha una aplicación antes de buscar por dónde falla.</p>
+      <p>Aquí documento las máquinas que resuelvo. En cada una explico cómo entré y qué rastro habría dejado el ataque, con una regla de detección propuesta. Los proyectos son herramientas que uso de verdad.</p>
+      <ul class="hechos">
+        <li>eJPTv2</li>
+        <li>Técnico Superior en DAW</li>
+        <li>SOC Level 1 en TryHackMe, en curso</li>
+      </ul>
+      <p class="enlaces"><a href={linkedin}>LinkedIn</a> <a href="https://github.com/DanisCV15">GitHub</a></p>
     </header>
 
-    <section id="perfil" class="split">
-      <div>
-        <p class="eyebrow">Perfil profesional</p>
-        <h2>De construir aplicaciones<br>a comprender su seguridad.</h2>
-        <p class="muted">Me oriento a puestos junior de SOC y Blue Team. Mi base en desarrollo me ayuda a comprender aplicaciones, APIs y los fallos que aparecen en los laboratorios.</p>
-        <div class="skills">
-          {['Python', 'Django', 'React', 'PostgreSQL', 'Linux / Windows', 'Análisis de redes'].map((s) => <span class="tag">{s}</span>)}
-        </div>
-      </div>
-      <div class="experience">
-        <article>
-          <p class="eyebrow">Experiencia · Sep–Dic 2025</p>
-          <h3>Desarrollador Web Junior · Zaitec Innova</h3>
-          <p class="muted">Trabajo con Django, React y PostgreSQL, APIs REST, autenticación JWT y roles.</p>
-        </article>
-        <article>
-          <p class="eyebrow">Formación</p>
-          <h3>Especialización en ciberseguridad · Finalizada</h3>
-          <p class="muted">Técnico Superior en Desarrollo de Aplicaciones Web y certificación eJPTv2.</p>
-        </article>
-        <article>
-          <p class="eyebrow">Práctica y aprendizaje</p>
-          <h3>SOC y seguridad ofensiva en laboratorio</h3>
-          <p class="muted">Estoy cursando SOC Level 1 en TryHackMe y sigo practicando con máquinas de laboratorio para afianzar lo aprendido.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="proyectos">
-      <p class="eyebrow">Proyectos / Herramientas propias</p>
-      <h2>Proyectos.</h2>
-      <p class="lead">Herramientas que he programado, con capturas y una explicación de cómo funcionan.</p>
-      {proyectos.map(({ id, data }) => (
-        <a class="feature" href={`proyecto-${id}.html`}>
-          <div class="feature-text">
-            <div class="top"><span>{data.kind}</span><span class="number">{data.year}</span></div>
-            <h3>{data.cardTitle}</h3>
-            <p>{data.cardSummary}</p>
-            <span class="tags">{data.cardTags}</span>
-            <span class="read">{data.readLabel} <span aria-hidden="true">↗</span></span>
-          </div>
-          <img src={`/${data.cardImage}`} alt={data.cardImageAlt} width="960" height="475" loading="lazy" decoding="async">
-        </a>
-      ))}
-    </section>
-
-    <section id="tecnicas">
-      <p class="eyebrow">MITRE ATT&CK / {techCount.size} técnicas</p>
-      <h2>Técnicas practicadas.</h2>
-      <p class="lead">He mapeado cada paso de los {mappedLabs} laboratorios a técnicas de MITRE ATT&CK. Cuanto más intenso el color, en más laboratorios aparece. Pulsa una técnica para ver dónde la he usado.</p>
+    <section id="tecnicas" aria-labelledby="tecnicas-titulo">
+      <h2 id="tecnicas-titulo">Lo que he practicado, técnica a técnica</h2>
+      <p class="lead">Cada paso de los {mappedLabs} laboratorios está mapeado a MITRE ATT&CK: {techCount.size} técnicas en total. Cuanto más oscura la casilla, en más laboratorios aparece. Pulsa una para ver dónde la usé.</p>
       <div class="matrix">
         {matrix.map((t) => (
           <div class="matrix-col">
@@ -146,15 +83,30 @@ const jsonld = {
           </div>
         ))}
       </div>
-      <p class="matrix-note muted">Dentro de cada laboratorio, las técnicas enlazan con su ficha en <a href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&CK ↗</a>.</p>
+      <p class="matrix-note muted">Dentro de cada laboratorio, las técnicas enlazan con su ficha en <a href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&CK</a>.</p>
     </section>
 
-    <section id="laboratorios">
-      <p class="eyebrow">Trabajo práctico / 01—{pad(total)}</p>
-      <h2>Laboratorios, paso a paso.</h2>
-      <p class="lead">Documentación de máquinas y proyectos de defensa. En cada caso cuento qué pruebo, qué evidencia encuentro y hasta dónde llega la comprobación.</p>
+    <section id="proyectos" aria-labelledby="proyectos-titulo">
+      <h2 id="proyectos-titulo">Proyectos</h2>
+      {proyectos.map(({ id, data }) => (
+        <a class="feature" href={`proyecto-${id}.html`}>
+          <div class="feature-text">
+            <p class="meta">{data.kind} · {data.year}</p>
+            <h3>{data.cardTitle}</h3>
+            <p>{data.cardSummary}</p>
+            <p class="meta">{data.cardTags}</p>
+            <span class="read">{data.readLabel}</span>
+          </div>
+          <img src={`/${data.cardImage}`} alt={data.cardImageAlt} width="960" height="475" loading="lazy" decoding="async">
+        </a>
+      ))}
+    </section>
+
+    <section id="laboratorios" aria-labelledby="laboratorios-titulo">
+      <h2 id="laboratorios-titulo">Laboratorios</h2>
+      <p class="lead">{total - 1} máquinas de Hack The Box, Hack4u y otras plataformas, y un laboratorio defensivo en Windows. Las {detecciones} máquinas terminan con cómo lo detectaría: qué logs mirar y una regla en Sigma, auditd o ES|QL.</p>
       <div class="toolbar">
-        <input id="search" type="search" aria-label="Buscar laboratorios" placeholder="Buscar en el texto de los laboratorios: máquina, técnica, comando…">
+        <input id="search" type="search" aria-label="Buscar laboratorios" placeholder="Buscar en el texto: máquina, técnica, comando…">
         <select id="system" aria-label="Filtrar por sistema">
           <option value="">Todos los sistemas</option>
           <option value="Linux">Linux</option>
@@ -165,7 +117,7 @@ const jsonld = {
         <span class="muted">Por etiqueta:</span>
         {topTags.map((t) => <a href={tagHref(t.name)}>{t.name} <span class="muted">{t.n}</span></a>)}
       </nav>
-      <p id="filtro-tecnica" class="filter-chip" hidden>Técnica <b></b> <button type="button">Quitar filtro ✕</button></p>
+      <p id="filtro-tecnica" class="filter-chip" hidden>Técnica <b></b> <button type="button">Quitar filtro</button></p>
       <p id="count" role="status" aria-live="polite">{total} laboratorios</p>
       <div class="grid">
         {labs.map((lab) => <LabCard lab={lab} />)}
@@ -174,16 +126,36 @@ const jsonld = {
       <noscript><p class="notice">El catálogo completo está disponible. Activa JavaScript para utilizar la búsqueda y los filtros.</p></noscript>
     </section>
 
-    <section id="contacto" class="contact">
+    <section id="perfil" class="split" aria-labelledby="perfil-titulo">
       <div>
-        <p class="eyebrow">Hablemos</p>
-        <h2>Mi siguiente paso:<br>seguir aprendiendo en equipo.</h2>
-        <p class="muted">Busco oportunidades junior en ciberseguridad, SOC y Blue Team. Puedes conocer mi trayectoria y contactar conmigo en LinkedIn.</p>
+        <h2 id="perfil-titulo">Perfil</h2>
+        <p>Busco un primer puesto en SOC o Blue Team. Mi base en desarrollo me ayuda a entender aplicaciones, APIs y los fallos que aparecen en los laboratorios.</p>
+        <ul class="skills">
+          {['Python', 'Django', 'React', 'PostgreSQL', 'Linux', 'Windows', 'Redes'].map((s) => <li class="tag">{s}</li>)}
+        </ul>
       </div>
-      <div class="actions">
-        <a class="button primary" href={linkedin}>Contactar por LinkedIn ↗</a>
-        <a class="button" href="https://github.com/DanisCV15">GitHub ↗</a>
+      <div class="experience">
+        <article>
+          <h3>Desarrollador web junior en Zaitec Innova</h3>
+          <p class="meta">Septiembre a diciembre de 2025</p>
+          <p class="muted">Django, React y PostgreSQL. APIs REST, autenticación con JWT y gestión de roles.</p>
+        </article>
+        <article>
+          <h3>Especialización en ciberseguridad</h3>
+          <p class="meta">Finalizada</p>
+          <p class="muted">Antes, Técnico Superior en Desarrollo de Aplicaciones Web. Certificación eJPTv2.</p>
+        </article>
+        <article>
+          <h3>SOC y seguridad ofensiva en laboratorio</h3>
+          <p class="meta">En curso</p>
+          <p class="muted">SOC Level 1 en TryHackMe y máquinas de laboratorio para afianzar lo aprendido.</p>
+        </article>
       </div>
+    </section>
+
+    <section id="contacto" class="contact" aria-labelledby="contacto-titulo">
+      <h2 id="contacto-titulo">Contacto</h2>
+      <p>La forma más rápida de hablar conmigo es <a href={linkedin}>LinkedIn</a>. El código de esta web está en <a href="https://github.com/DanisCV15">GitHub</a>.</p>
     </section>
   </div>
   <script slot="scripts" src="/script.js" defer is:inline></script>

@@ -1,13 +1,12 @@
 ---
 // Fuentes servidas desde la propia web (sin peticiones a Google): solo el subconjunto
 // latino y los pesos que usa el CSS. Las dos más visibles se precargan para evitar saltos.
-import '@fontsource/dm-sans/latin-400.css';
-import '@fontsource/dm-sans/latin-600.css';
-import '@fontsource/dm-sans/latin-700.css';
-import '@fontsource/space-grotesk/latin-400.css';
-import '@fontsource/space-grotesk/latin-700.css';
-import dmSans400 from '@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2?url';
-import spaceGrotesk700 from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/source-serif-4/latin-600.css';
+import plexSans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+import serif600 from '@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -19,7 +18,7 @@ interface Props {
   /** Marca la página para que Pagefind la indexe en el buscador. */
   searchable?: boolean;
 }
-const { title, description, og, jsonld, footer = 'Daniel Escolar · Ciberseguridad y desarrollo', mainClass, searchable = false } = Astro.props;
+const { title, description, og, jsonld, footer = 'Daniel Escolar', mainClass, searchable = false } = Astro.props;
 const abs = (p: string) => new URL(p, Astro.site).href;
 ---
 <!doctype html>
@@ -45,8 +44,8 @@ const abs = (p: string) => new URL(p, Astro.site).href;
   <title>{title}</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="sitemap" href="/sitemap-index.xml">
-  <link rel="preload" href={dmSans400} as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href={spaceGrotesk700} as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href={plexSans400} as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href={serif600} as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   {jsonld && <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...jsonld })} />}
 </head>
@@ -54,12 +53,11 @@ const abs = (p: string) => new URL(p, Astro.site).href;
   <a class="skip" href="#contenido">Saltar al contenido</a>
   <header class="nav">
     <div class="wrap">
-      <a class="brand" href="/index.html">DE<b>.</b></a>
+      <a class="brand" href="/index.html">Daniel Escolar</a>
       <nav aria-label="Navegación principal">
-        <a href="/index.html#perfil">Perfil</a>
         <a href="/index.html#proyectos">Proyectos</a>
         <a href="/index.html#laboratorios">Laboratorios</a>
-        <a href="/index.html#contacto">Contacto ↗</a>
+        <a href="/index.html#perfil">Perfil</a>
       </nav>
     </div>
   </header>

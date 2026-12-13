@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { TECHNIQUES } from './lib/attack';
 
@@ -55,4 +55,18 @@ const proyectos = defineCollection({
   }),
 });
 
-export const collections = { labs, proyectos };
+/** «Cómo lo detectaría»: una entrada por laboratorio, con la misma clave que su archivo. */
+const deteccion = defineCollection({
+  loader: file('src/data/deteccion.yaml'),
+  schema: z.object({
+    resumen: z.string(),
+    senales: z.array(z.object({ fase: z.string(), fuente: z.string(), buscar: z.string() })).min(1),
+    regla: z.object({
+      titulo: z.string(),
+      formato: z.enum(['Sigma', 'auditd', 'ES|QL']),
+      codigo: z.string(),
+    }),
+  }),
+});
+
+export const collections = { labs, proyectos, deteccion };

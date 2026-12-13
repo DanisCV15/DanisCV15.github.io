@@ -1,0 +1,780 @@
+# «Cómo lo detectaría»: una entrada por laboratorio (la clave es el nombre del archivo en src/content/labs).
+# resumen: dónde es más barato cortar el ataque.
+# senales: qué rastro deja cada fase, en qué fuente y qué buscar.
+# regla: una detección concreta. formato: Sigma, auditd o ES|QL.
+# Son propuestas escritas a partir del recorrido; no se han probado contra la telemetría de la máquina.
+
+anonymouspingu:
+  resumen: "El punto más barato para cortarlo es el FTP: que alguien escriba en un directorio que la web sirve ya merece una alerta."
+  senales:
+    - fase: "Acceso inicial"
+      fuente: "vsftpd.log y access.log de Apache"
+      buscar: "Una subida (STOR) de un .php a upload/ y, poco después, un GET a ese mismo archivo desde la misma IP."
+    - fase: "Ejecución"
+      fuente: "auditd (execve)"
+      buscar: "El usuario www-data lanzando sh o bash. Un servidor web casi nunca necesita abrir una shell."
+    - fase: "Movimiento entre usuarios"
+      fuente: "auth.log (sudo)"
+      buscar: "Una cadena de sudo -u en pocos minutos: www-data → pingu → gladys, con man y dpkg como comandos."
+    - fase: "Escalada"
+      fuente: "auditd (watch sobre /etc/passwd)"
+      buscar: "Un chown sobre /etc/passwd y una línea nueva con UID 0."
+  regla:
+    titulo: "Shell abierta desde un paginador (escape de GTFOBins)"
+    formato: "Sigma"
+    codigo: |
+      title: Shell lanzada desde less o more
+      status: experimental
+      logsource:
+        product: linux
+        category: process_creation
+      detection:
+        selection:
+          ParentImage|endswith:
+            - '/less'
+            - '/more'
+            - '/pager'
+          Image|endswith:
+            - '/sh'
+            - '/bash'
+            - '/dash'
+        condition: selection
+      falsepositives:
+        - Un administrador que abre una shell desde el paginador a propósito
+      level: high
+
+bank:
+  resumen: "La transferencia de zona es la primera señal clara: un servidor DNS no debería entregar la zona completa a cualquiera."
+  senales:
+    - fase: "Reconocimiento"
+      fuente: "Log de BIND (xfer)"
+      buscar: "Una petición AXFR de bank.htb desde una IP que no es un servidor secundario autorizado."
+    - fase: "Reconocimiento"
+      fuente: "access.log"
+      buscar: "Ráfagas de 404 desde una misma IP: enumeración de directorios y extensiones."
+    - fase: "Acceso inicial"
+      fuente: "access.log"
+      buscar: "GET a /uploads/*.htb con un parámetro de comando. La extensión .htb no debería ejecutarse como PHP."
+    - fase: "Escalada"
+      fuente: "Inventario periódico de binarios SUID"
+      buscar: "Un binario SUID de root que no está en la línea base del sistema."
+  regla:
+    titulo: "Web shell en el directorio de subidas"
+    formato: "Sigma"
+    codigo: |
+      title: Parámetro de comando en un archivo subido
+      status: experimental
+      logsource:
+        category: webserver
+      detection:
+        selection:
+          cs-uri-stem|contains: '/uploads/'
+          cs-uri-query|contains:
+            - 'cmd='
+            - 'command='
+            - 'exec='
+        condition: selection
+      falsepositives:
+        - Aplicaciones que usan esos nombres de parámetro de forma legítima
+      level: high
+
+bizness:
+  resumen: "La petición del bypass de OFBiz tiene una forma muy reconocible en el log web, y llega antes que cualquier shell."
+  senales:
+    - fase: "Reconocimiento"
+      fuente: "access.log"
+      buscar: "Muchas respuestas 302 seguidas desde la misma IP mientras se enumeran rutas."
+    - fase: "Acceso inicial"
+      fuente: "access.log"
+      buscar: "Peticiones a /webtools/control/ con requirePasswordChange=Y y usuario y contraseña vacíos."
+    - fase: "Ejecución"
+      fuente: "auditd (execve)"
+      buscar: "El proceso java de OFBiz lanzando sh, bash o nc."
+    - fase: "Escalada"
+      fuente: "auth.log"
+      buscar: "Un su a root desde el usuario del servicio, que no debería tener sesión interactiva."
+  regla:
+    titulo: "Bypass de autenticación en Apache OFBiz"
+    formato: "Sigma"
+    codigo: |
+      title: Intento de bypass de autenticación en OFBiz
+      status: experimental
+      logsource:
+        category: webserver
+      detection:
+        selection:
+          cs-uri-stem|contains: '/webtools/control/'
+          cs-uri-query|contains|all:
+            - 'requirePasswordChange=Y'
+            - 'USERNAME='
+        condition: selection
+      falsepositives:
+        - Poco probables en una instalación sin cambios de contraseña forzados
+      level: high
+
+broker:
+  resumen: "Dos cosas no deberían pasar nunca: entrar al panel con admin:admin y que el broker descargue un XML de una IP externa."
+  senales:
+    - fase: "Acceso al panel"
+      fuente: "Log de peticiones de Jetty (consola de ActiveMQ)"
+      buscar: "Un acceso correcto a /admin con el usuario admin desde una IP fuera de la red de gestión."
+    - fase: "Acceso inicial"
+      fuente: "Tráfico de red o proxy"
+      buscar: "Una conexión al 61616 seguida de un GET de un .xml desde el propio servidor hacia fuera."
+    - fase: "Ejecución"
+      fuente: "auditd (execve)"
+      buscar: "El proceso java de ActiveMQ lanzando bash."
+    - fase: "Escalada"
+      fuente: "auth.log (sudo) y puertos en escucha"
+      buscar: "sudo nginx -c con un archivo de /tmp y un puerto nuevo (7777) escuchando poco después."
+  regla:
+    titulo: "Nginx arrancado con una configuración de /tmp"
+    formato: "Sigma"
+    codigo: |
+      title: Nginx con configuración en un directorio temporal
+      status: experimental
+      logsource:
+        product: linux
+        category: process_creation
+      detection:
+        selection:
+          Image|endswith: '/nginx'
+          CommandLine|contains: ' -c '
+        tmp:
+          CommandLine|contains:
+            - '/tmp/'
+            - '/dev/shm/'
+            - '/var/tmp/'
+        condition: selection and tmp
+      falsepositives:
+        - Pruebas de configuración puntuales de un administrador
+      level: high
+
+busqueda-htb:
+  resumen: "El cierre del ataque es muy ruidoso: dar SUID a Bash no tiene ningún uso legítimo."
+  senales:
+    - fase: "Acceso inicial"
+      fuente: "Log de la aplicación Flask"
+      buscar: "Consultas al buscador que contienen __import__, os.system o eval."
+    - fase: "Ejecución"
+      fuente: "auditd (execve)"
+      buscar: "El proceso python de la aplicación lanzando sh, base64 -d o bash."
+    - fase: "Credenciales"
+      fuente: "auth.log"
+      buscar: "Un inicio de sesión SSH de la cuenta de servicio svc, que no debería entrar de forma interactiva."
+    - fase: "Escalada"
+      fuente: "auth.log (sudo)"
+      buscar: "system-checkup.py full-checkup ejecutado desde un directorio que no es /opt/scripts."
+  regla:
+    titulo: "Bash convertida en SUID"
+    formato: "Sigma"
+    codigo: |
+      title: Permiso SUID asignado a una shell
+      status: experimental
+      logsource:
+        product: linux
+        category: process_creation
+      detection:
+        selection:
+          Image|endswith: '/chmod'
+          CommandLine|contains:
+            - 'u+s'
+            - '+s '
+            - '4755'
+            - '4777'
+        shell:
+          CommandLine|contains:
+            - '/bin/bash'
+            - '/bin/sh'
+            - '/bin/dash'
+        condition: selection and shell
+      falsepositives:
+        - Ninguno conocido
+      level: critical
+
+casino-royale-hack4u:
+  resumen: "Lo más evidente es la escritura en el directorio web desde el FTP; la XXE solo se ve si se registran los cuerpos de las peticiones."
+  senales:
+    - fase: "Acceso al panel"
+      fuente: "WAF o log de aplicación"
+      buscar: "La cookie ValidUserAdmin en una petición sin un inicio de sesión previo."
+    - fase: "Snowfox"
+      fuente: "Registro de auditoría del CMS"
+      buscar: "Un usuario administrador creado justo después de que valenka visitara un enlace externo."
+    - fase: "Lectura de archivos"
+      fuente: "WAF (cuerpo de la petición)"
+      buscar: "<!ENTITY con SYSTEM \"file:// en un XML enviado a la aplicación."
+    - fase: "Acceso inicial"
+      fuente: "vsftpd.log"
+      buscar: "La subida de un .php3 al directorio que sirve la web."
+    - fase: "Escalada"
+      fuente: "auditd (execve)"
+      buscar: "El ejecutable SUID lanzando /tmp/run.sh en lugar del script previsto."
+  regla:
+    titulo: "Escritura en el directorio web"
+    formato: "auditd"
+    codigo: |
+      # Avisa de cualquier escritura o cambio de atributos en el directorio servido.
+      # Las alertas se buscan después con: ausearch -k escritura_web
+      -w /var/www/html/ultra-access-view/ -p wa -k escritura_web
+
+      # Y de cualquier ejecución desde /tmp con privilegios de root.
+      -a always,exit -F arch=b64 -S execve -F euid=0 -F dir=/tmp -k ejecucion_tmp_root
+
+cop:
+  resumen: "La causa de fondo es que las credenciales viajan en claro por FTP; la escalada deja una llamada a setuid(0) muy fácil de vigilar."
+  senales:
+    - fase: "Acceso inicial"
+      fuente: "access.log"
+      buscar: "Una IP que recorre /data/1, /data/2… hasta /data/0 y descarga la captura."
+    - fase: "Credenciales"
+      fuente: "IDS (Suricata o Zeek)"
+      buscar: "Autenticación FTP en claro: comandos USER y PASS sin TLS."
+    - fase: "Acceso"
+      fuente: "auth.log"
+      buscar: "Un inicio de sesión SSH de nathan desde una IP nueva."
+    - fase: "Escalada"
+      fuente: "auditd (setuid)"
+      buscar: "python3.8 pidiendo setuid(0) desde un usuario sin privilegios."
+  regla:
+    titulo: "Python cambiando su UID a root"
+    formato: "auditd"
+    codigo: |
+      # Registra cuando python3.8 intenta pasar a UID 0.
+      # Busca después con: ausearch -k python_setuid -i
+      -a always,exit -F arch=b64 -S setuid -F a0=0 -F exe=/usr/bin/python3.8 -k python_setuid
+
+devel:
+  resumen: "Que el proceso de IIS abra una consola es la señal más fiable; el FTP anónimo con escritura es el error que lo permite."
+  senales:
+    - fase: "Acceso inicial"
+      fuente: "Log de FTP de IIS"
+      buscar: "Un inicio de sesión anónimo seguido de la subida (STOR) de un .aspx."
+    - fase: "Ejecución"
+      fuente: "Sysmon 1 o evento 4688"
+      buscar: "w3wp.exe lanzando cmd.exe."
+    - fase: "Herramientas"
+      fuente: "Sysmon 1"
+      buscar: "nc.exe ejecutado desde una ruta UNC (\\\\IP\\recurso\\nc.exe)."
+    - fase: "Escalada"
+      fuente: "Sysmon 1 y parches"
+      buscar: "Un ejecutable desconocido que, lanzado por el usuario de IIS, abre un proceso como SYSTEM. El sistema no tiene MS10-059 instalado."
+  regla:
+    titulo: "Consola lanzada por el proceso de IIS"
+    formato: "Sigma"
+    codigo: |
+      title: Shell lanzada por w3wp.exe
+      status: experimental
+      logsource:
+        product: windows
+        category: process_creation
+      detection:
+        selection:
+          ParentImage|endswith: '\w3wp.exe'
+          Image|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+        condition: selection
+      falsepositives:
+        - Aplicaciones web antiguas que llaman a comandos del sistema
+      level: high
+
+granny:
+  resumen: "Los métodos PUT y MOVE de WebDAV contra un servidor de producción ya son una alerta por sí solos."
+  senales:
+    - fase: "Acceso inicial"
+      fuente: "Log de IIS"
+      buscar: "Un PUT de un .txt y, a continuación, un MOVE que lo renombra a .aspx."
+    - fase: "Ejecución"
+      fuente: "Sysmon 1 o evento 4688"
+      buscar: "w3wp.exe lanzando cmd.exe o nc.exe."
+    - fase: "Escalada"
+      fuente: "Sysmon 1"
+      buscar: "churrasco.exe ejecutado por NETWORK SERVICE y un proceso hijo como SYSTEM."
+  regla:
+    titulo: "Escritura por WebDAV"
+    formato: "Sigma"
+    codigo: |
+      title: Subida o renombrado de archivos por WebDAV
+      status: experimental
+      logsource:
+        category: webserver
+      detection:
+        selection:
+          cs-method:
+            - 'PUT'
+            - 'MOVE'
+            - 'COPY'
+        condition: selection
+      falsepositives:
+        - Publicación por WebDAV desde equipos autorizados (filtrar por IP)
+      level: medium
+
+headless:
+  resumen: "El ataque empieza en una cabecera: un User-Agent con etiquetas HTML no lo envía ningún navegador."
+  senales:
+    - fase: "Robo de sesión"
+      fuente: "access.log"
+      buscar: "Un User-Agent que contiene <script o document.cookie."
+    - fase: "Robo de sesión"
+      fuente: "access.log"
+      buscar: "/dashboard abierto con la cookie de administrador desde una IP distinta a la del administrador."
+    - fase: "Ejecución"
+      fuente: "auditd (execve)"
+      buscar: "El proceso python de la aplicación lanzando sh o nc al generar un informe."
+    - fase: "Escalada"
+      fuente: "auditd (watch)"
+      buscar: "Cambios en el script que syscheck llama con sudo."
+  regla:
+    titulo: "Código en la cabecera User-Agent"
+    formato: "Sigma"
+    codigo: |
+      title: Payload de XSS en el User-Agent
+      status: experimental
+      logsource:
+        category: webserver
+      detection:
+        selection:
+          cs-user-agent|contains:
+            - '<script'
+            - 'document.cookie'
+            - 'onerror='
+            - 'javascript:'
+        condition: selection
+      falsepositives:
+        - Escáneres de seguridad autorizados
+      level: high
+
+imf-curso-hack4u:
+  resumen: "La inyección SQL booleana necesita cientos de peticiones casi iguales: por volumen es fácil de ver."
+  senales:
+    - fase: "Acceso al panel"
+      fuente: "Log de la aplicación"
+      buscar: "Un inicio de sesión correcto en el que la contraseña llega como array (password[])."
+    - fase: "Inyección SQL"
+      fuente: "access.log"
+      buscar: "Cientos de peticiones al mismo parámetro con comillas, AND, SUBSTRING o ASCII."
+    - fase: "Acceso inicial"
+      fuente: "Directorio de subidas"
+      buscar: "Un .gif que contiene código PHP."
+    - fase: "Escalada"
+      fuente: "auditd (execve)"
+      buscar: "El servicio agent, que corre como root, lanzando /bin/sh."
+  regla:
+    titulo: "Inyección SQL booleana"
+    formato: "Sigma"
+    codigo: |
+      title: Patrones de inyección SQL en la URL
+      status: experimental
+      logsource:
+        category: webserver
+      detection:
+        selection:
+          cs-uri-query|contains:
+            - "' and "
+            - "' or "
+            - 'substring('
+            - 'ascii('
+            - 'union select'
+        condition: selection
+      falsepositives:
+        - Búsquedas legítimas con esas palabras (revisar el volumen por IP)
+      level: medium
+
+keeper:
+  resumen: "Root entra por SSH con una clave desde fuera. Con PermitRootLogin desactivado, el ataque se habría quedado en el usuario."
+  senales:
+    - fase: "Acceso inicial"
+      fuente: "Log de Request Tracker"
+      buscar: "Un inicio de sesión de root con la contraseña por defecto."
+    - fase: "Credenciales"
+      fuente: "auth.log"
+      buscar: "lnorgaard entrando por SSH desde una IP que no había usado antes."
+    - fase: "Exfiltración"
+      fuente: "Red o auditd"
+      buscar: "El ZIP con el volcado de KeePass saliendo del servidor por scp o HTTP."
+    - fase: "Escalada"
+      fuente: "auth.log"
+      buscar: "Accepted publickey for root desde una IP externa."
+  regla:
+    titulo: "Inicio de sesión SSH directo como root"
+    formato: "Sigma"
+    codigo: |
+      title: Acceso SSH correcto como root
+      status: experimental
+      logsource:
+        product: linux
+        service: sshd
+      detection:
+        keywords:
+          - 'Accepted publickey for root from'
+          - 'Accepted password for root from'
+        condition: keywords
+      falsepositives:
+        - Servidores donde root entra por SSH a propósito (no debería ocurrir)
+      level: high
+
+monitorstwo:
+  resumen: "Desde el host nadie debería ejecutar binarios que están dentro del overlay de Docker. Esa es la señal de la fuga del contenedor."
+  senales:
+    - fase: "Acceso inicial"
+      fuente: "access.log"
+      buscar: "Peticiones a remote_agent.php con action=polldata y la cabecera X-Forwarded-For apuntando a la propia máquina."
+    - fase: "Credenciales"
+      fuente: "auth.log"
+      buscar: "marcus entrando por SSH al host justo después de la intrusión en el contenedor."
+    - fase: "Escalada en el contenedor"
+      fuente: "auditd dentro del contenedor"
+      buscar: "capsh --uid=0 ejecutado por www-data."
+    - fase: "Escalada en el host"
+      fuente: "auditd (execve)"
+      buscar: "Un bash -p lanzado desde /var/lib/docker/overlay2/."
+  regla:
+    titulo: "Ejecución desde el sistema de archivos de un contenedor"
+    formato: "Sigma"
+    codigo: |
+      title: Binario ejecutado desde el overlay de Docker en el host
+      status: experimental
+      logsource:
+        product: linux
+        category: process_creation
+      detection:
+        selection:
+          Image|contains: '/var/lib/docker/overlay2/'
+        condition: selection
+      falsepositives:
+        - Herramientas de diagnóstico de contenedores ejecutadas a mano
+      level: high
+
+nibbles:
+  resumen: "El plugin my_image deja el PHP en una ruta fija: una petición a un .php dentro de esa carpeta es la intrusión."
+  senales:
+    - fase: "Acceso al panel"
+      fuente: "access.log"
+      buscar: "Varios POST a admin.php desde la misma IP antes de entrar."
+    - fase: "Acceso inicial"
+      fuente: "access.log"
+      buscar: "GET a /content/private/plugins/my_image/image.php."
+    - fase: "Ejecución"
+      fuente: "auditd (execve)"
+      buscar: "El proceso de Apache lanzando sh."
+    - fase: "Escalada"
+      fuente: "auth.log (sudo)"
+      buscar: "sudo de un script situado en el directorio personal del usuario, que él mismo puede modificar."
+  regla:
+    titulo: "Ejecución del archivo subido a Nibbleblog"
+    formato: "Sigma"
+    codigo: |
+      title: PHP ejecutado desde el plugin my_image
+      status: experimental
+      logsource:
+        category: webserver
+      detection:
+        selection:
+          cs-uri-stem|contains: '/content/private/plugins/my_image/'
+          cs-uri-stem|endswith: '.php'
+        condition: selection
+      falsepositives:
+        - Ninguno conocido
+      level: high
+
+nunchucks:
+  resumen: "AppArmor frenó la shell, y ese bloqueo también es una alerta: avisa de que alguien está probando una escalada."
+  senales:
+    - fase: "Inyección"
+      fuente: "WAF o log de la aplicación"
+      buscar: "Expresiones de plantilla ({{ y constructor) en el campo del correo."
+    - fase: "Ejecución"
+      fuente: "auditd (execve)"
+      buscar: "El proceso node lanzando sh con mkfifo y nc."
+    - fase: "Escalada"
+      fuente: "auditd (execve)"
+      buscar: "perl ejecutado por david con POSIX::setuid(0) en la línea de comandos."
+    - fase: "Escalada"
+      fuente: "kern.log o audit.log"
+      buscar: "Denegaciones de AppArmor sobre el perfil de /usr/bin/perl."
+  regla:
+    titulo: "AppArmor bloqueando a Perl"
+    formato: "Sigma"
+    codigo: |
+      title: Denegación de AppArmor en el perfil de Perl
+      status: experimental
+      logsource:
+        product: linux
+        service: auditd
+      detection:
+        keywords|all:
+          - 'apparmor="DENIED"'
+          - 'profile="/usr/bin/perl"'
+        condition: keywords
+      falsepositives:
+        - Scripts legítimos que chocan con un perfil demasiado estricto
+      level: medium
+
+optimum:
+  resumen: "certutil descargando un ejecutable es una técnica muy conocida, y hay reglas públicas para ella."
+  senales:
+    - fase: "Acceso inicial"
+      fuente: "Log de HFS"
+      buscar: "Búsquedas que contienen %00{.exec| (la inyección de HFS 2.3)."
+    - fase: "Ejecución"
+      fuente: "Sysmon 1"
+      buscar: "hfs.exe lanzando cmd.exe o powershell.exe."
+    - fase: "Herramientas"
+      fuente: "Sysmon 1"
+      buscar: "certutil con -urlcache y una URL externa."
+    - fase: "Escalada"
+      fuente: "Sysmon 1 y parches"
+      buscar: "Un ejecutable recién descargado que termina abriendo un proceso como SYSTEM."
+  regla:
+    titulo: "Descarga con certutil"
+    formato: "Sigma"
+    codigo: |
+      title: certutil usado para descargar archivos
+      status: experimental
+      logsource:
+        product: windows
+        category: process_creation
+      detection:
+        selection:
+          Image|endswith: '\certutil.exe'
+          CommandLine|contains|all:
+            - 'urlcache'
+            - 'http'
+        condition: selection
+      falsepositives:
+        - Muy raros; certutil no es una herramienta de descarga habitual
+      level: high
+
+paper:
+  resumen: "La escalada con Polkit crea un usuario a través de D-Bus. Sin useradd de por medio, hay que mirar dbus-send."
+  senales:
+    - fase: "Reconocimiento"
+      fuente: "access.log de WordPress"
+      buscar: "Peticiones con ?static=1, que muestran los borradores."
+    - fase: "Chat"
+      fuente: "Logs de Rocket.Chat"
+      buscar: "Mensajes al bot con ../ para salir de su directorio."
+    - fase: "Credenciales"
+      fuente: "auth.log"
+      buscar: "dwight entrando por SSH con la contraseña que aparecía en el .env del bot."
+    - fase: "Escalada"
+      fuente: "auditd y auth.log"
+      buscar: "dbus-send llamando a CreateUser y SetPassword, varias veces y cortado en milisegundos."
+  regla:
+    titulo: "Creación de usuarios por D-Bus (CVE-2021-3560)"
+    formato: "Sigma"
+    codigo: |
+      title: Usuario creado con dbus-send en accounts-daemon
+      status: experimental
+      logsource:
+        product: linux
+        category: process_creation
+      detection:
+        selection:
+          Image|endswith: '/dbus-send'
+          CommandLine|contains: 'org.freedesktop.Accounts'
+        method:
+          CommandLine|contains:
+            - 'CreateUser'
+            - 'SetPassword'
+        condition: selection and method
+      falsepositives:
+        - Scripts de aprovisionamiento que usan accounts-daemon
+      level: high
+
+perfection:
+  resumen: "La SSTI viaja en el cuerpo del POST y no suele quedar en el log. Lo que sí se ve es la reverse shell."
+  senales:
+    - fase: "Inyección"
+      fuente: "WAF (cuerpo de la petición)"
+      buscar: "Un salto de línea codificado (%0A) seguido de <%= en los campos de la calculadora."
+    - fase: "Ejecución"
+      fuente: "auditd (execve)"
+      buscar: "El proceso ruby de la aplicación lanzando bash."
+    - fase: "Credenciales"
+      fuente: "auth.log"
+      buscar: "sudo su de susan justo después de la intrusión."
+  regla:
+    titulo: "Reverse shell por /dev/tcp"
+    formato: "Sigma"
+    codigo: |
+      title: Bash abriendo una conexión con /dev/tcp
+      status: experimental
+      logsource:
+        product: linux
+        category: process_creation
+      detection:
+        selection:
+          CommandLine|contains: '/dev/tcp/'
+        condition: selection
+      falsepositives:
+        - Scripts de comprobación de puertos escritos en Bash
+      level: high
+
+precious:
+  resumen: "La escalada termina con Ruby como root ejecutando comandos. Un script de actualizar dependencias no debería abrir una shell."
+  senales:
+    - fase: "Acceso inicial"
+      fuente: "access.log"
+      buscar: "La URL enviada al generador de PDF con %20 y comillas invertidas (`)."
+    - fase: "Ejecución"
+      fuente: "auditd (execve)"
+      buscar: "La aplicación Ruby o wkhtmltopdf lanzando sh."
+    - fase: "Credenciales"
+      fuente: "auth.log"
+      buscar: "Un su a henry desde el usuario de la aplicación."
+    - fase: "Escalada"
+      fuente: "auth.log (sudo) y auditd"
+      buscar: "sudo ruby /opt/update_dependencies.rb ejecutado desde un directorio que contiene un dependencies.yml propio."
+  regla:
+    titulo: "Ruby con privilegios lanzando una shell"
+    formato: "Sigma"
+    codigo: |
+      title: Proceso ruby de root que abre una shell
+      status: experimental
+      logsource:
+        product: linux
+        category: process_creation
+      detection:
+        selection:
+          ParentImage|endswith: '/ruby'
+          Image|endswith:
+            - '/sh'
+            - '/bash'
+          User: 'root'
+        condition: selection
+      falsepositives:
+        - Scripts de mantenimiento en Ruby que llaman a comandos del sistema
+      level: high
+
+presidential-hack4u:
+  resumen: "Un .bak servido con código 200 es el fallo que abre la máquina, y también es la alerta más sencilla."
+  senales:
+    - fase: "Reconocimiento"
+      fuente: "access.log"
+      buscar: "Cientos de peticiones con cabeceras Host distintas: fuzzing de virtual hosts."
+    - fase: "Credenciales"
+      fuente: "access.log"
+      buscar: "La descarga correcta de config.php.bak."
+    - fase: "Acceso inicial"
+      fuente: "access.log de phpMyAdmin"
+      buscar: "target=db_sql.php%253f con ../ y una ruta a sess_ (CVE-2018-12613)."
+    - fase: "Escalada"
+      fuente: "auditd (execve) y auth.log"
+      buscar: "tar empaquetando /root/.ssh y, después, una sesión SSH de root desde localhost."
+  regla:
+    titulo: "Descarga de copias de seguridad desde la web"
+    formato: "Sigma"
+    codigo: |
+      title: Archivo de copia servido por la web
+      status: experimental
+      logsource:
+        category: webserver
+      detection:
+        selection:
+          cs-uri-stem|endswith:
+            - '.bak'
+            - '.old'
+            - '.swp'
+            - '~'
+          sc-status: 200
+        condition: selection
+      falsepositives:
+        - Ninguno; estos archivos no deberían estar publicados
+      level: high
+
+return:
+  resumen: "Cambiar el binPath de un servicio para lanzar nc.exe es lo que convierte Server Operators en SYSTEM."
+  senales:
+    - fase: "Credenciales"
+      fuente: "Firewall"
+      buscar: "La impresora conectando por LDAP (389) a una IP externa."
+    - fase: "Acceso"
+      fuente: "Eventos 4624 y log de WinRM"
+      buscar: "svc-printer iniciando sesión por WinRM. Una cuenta de impresora no debería administrar el servidor."
+    - fase: "Escalada"
+      fuente: "Sysmon 1 y Sysmon 13"
+      buscar: "sc.exe config VMTools binPath= y el cambio de ImagePath en el registro."
+    - fase: "Escalada"
+      fuente: "Evento 7036"
+      buscar: "VMTools parado y arrancado por un usuario que no administra servicios."
+  regla:
+    titulo: "Modificación del binPath de un servicio"
+    formato: "Sigma"
+    codigo: |
+      title: Cambio del ejecutable de un servicio con sc.exe
+      status: experimental
+      logsource:
+        product: windows
+        category: process_creation
+      detection:
+        selection:
+          Image|endswith: '\sc.exe'
+          CommandLine|contains|all:
+            - 'config'
+            - 'binPath'
+        condition: selection
+      falsepositives:
+        - Instaladores y tareas de administración legítimas
+      level: high
+
+symfono-hack4u:
+  resumen: "Al final, go run con sudo ejecuta código arbitrario como root. Dar sudo sobre un compilador equivale a dar root."
+  senales:
+    - fase: "XSS"
+      fuente: "Base de datos de Flyspray"
+      buscar: "Un campo real name que contiene <script o \">."
+    - fase: "XSS"
+      fuente: "Log de Flyspray"
+      buscar: "Un administrador nuevo creado desde la sesión del administrador sin que él lo haya pedido."
+    - fase: "Acceso inicial"
+      fuente: "Log de la API"
+      buscar: "PATCH a /posts con código PHP en el campo text."
+    - fase: "Persistencia"
+      fuente: "auditd (watch)"
+      buscar: "Cambios en ~/.ssh/authorized_keys de achilles."
+  regla:
+    titulo: "go run ejecutado como root"
+    formato: "Sigma"
+    codigo: |
+      title: Programa Go ejecutado con sudo
+      status: experimental
+      logsource:
+        product: linux
+        category: process_creation
+      detection:
+        selection:
+          Image|endswith: '/go'
+          CommandLine|contains: ' run '
+          User: 'root'
+        condition: selection
+      falsepositives:
+        - Desarrolladores que compilan como root (mala práctica)
+      level: high
+
+twomillion:
+  resumen: "La API rechaza primero y acepta después. Un usuario que pasa de 401 a 200 en rutas de administrador se ha dado permisos."
+  senales:
+    - fase: "Escalada en la web"
+      fuente: "access.log"
+      buscar: "PUT a /api/v1/admin/settings/update desde una sesión sin permisos de administrador."
+    - fase: "Ejecución"
+      fuente: "auditd (execve)"
+      buscar: "php-fpm lanzando sh al generar una VPN."
+    - fase: "Credenciales"
+      fuente: "auth.log"
+      buscar: "admin entrando por SSH con la contraseña de la base de datos."
+    - fase: "Escalada"
+      fuente: "auditd (mount)"
+      buscar: "Montajes de FUSE y OverlayFS creados por un usuario sin privilegios (CVE-2023-0386)."
+  regla:
+    titulo: "Rutas de administración: de denegado a permitido"
+    formato: "ES|QL"
+    codigo: |
+      FROM logs-nginx.access-*
+      | WHERE url.path LIKE "/api/v1/admin/*"
+      | EVAL denegada = CASE(http.response.status_code == 401, 1, 0),
+             permitida = CASE(http.response.status_code == 200, 1, 0)
+      | STATS denegadas = SUM(denegada), permitidas = SUM(permitida) BY source.ip
+      | WHERE denegadas > 0 AND permitidas > 0

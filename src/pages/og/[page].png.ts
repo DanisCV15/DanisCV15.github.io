@@ -8,12 +8,12 @@ import { Resvg } from '@resvg/resvg-js';
 
 const font = (pkg: string, file: string) => fs.readFileSync(`node_modules/@fontsource/${pkg}/files/${file}`);
 const fonts = [
-  { name: 'Space Grotesk', data: font('space-grotesk', 'space-grotesk-latin-700-normal.woff'), weight: 700 as const },
-  { name: 'DM Sans', data: font('dm-sans', 'dm-sans-latin-400-normal.woff'), weight: 400 as const },
-  { name: 'DM Sans', data: font('dm-sans', 'dm-sans-latin-500-normal.woff'), weight: 500 as const },
+  { name: 'Source Serif 4', data: font('source-serif-4', 'source-serif-4-latin-600-normal.woff'), weight: 600 as const },
+  { name: 'IBM Plex Sans', data: font('ibm-plex-sans', 'ibm-plex-sans-latin-400-normal.woff'), weight: 400 as const },
+  { name: 'IBM Plex Mono', data: font('ibm-plex-mono', 'ibm-plex-mono-latin-400-normal.woff'), weight: 400 as const },
 ];
 
-const C = { bg: '#0b1118', panel: '#111c26', line: '#283642', text: '#edf2f5', muted: '#aab7c2', accent: '#b9ef76' };
+const C = { bg: '#f4f1ea', line: '#d8d2c4', text: '#1c1d20', muted: '#585c63', accent: '#9c2f1c' };
 type Card = { eyebrow: string; title: string; summary: string; tags: string };
 
 export const getStaticPaths = (async () => {
@@ -24,7 +24,7 @@ export const getStaticPaths = (async () => {
   }));
   pages.push({
     params: { page: 'index' },
-    props: { eyebrow: 'Ciberseguridad junior · SOC / Blue Team', title: 'Daniel Escolar', summary: `Proyectos propios y ${labs.length} laboratorios de Linux y Windows explicados paso a paso, con capturas.`, tags: 'SOC · Blue Team · Pentesting · Desarrollo web' },
+    props: { eyebrow: 'Ciberseguridad · SOC y Blue Team', title: 'Daniel Escolar', summary: `${labs.length} laboratorios explicados paso a paso, con la cadena ATT&CK y cómo detectaría cada ataque.`, tags: 'Laboratorios · Detección · Proyectos propios' },
   });
   return pages;
 }) satisfies GetStaticPaths;
@@ -33,17 +33,15 @@ const el = (type: string, style: Record<string, unknown>, children?: unknown) =>
 
 export const GET: APIRoute = async ({ props }) => {
   const { eyebrow, title, summary, tags } = props as Card;
-  const tree = el('div', { width: 1200, height: 630, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: C.bg, padding: '64px 72px', fontFamily: 'DM Sans', color: C.text, borderTop: `10px solid ${C.accent}` }, [
+  const tree = el('div', { width: 1200, height: 630, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: C.bg, padding: '64px 72px', fontFamily: 'IBM Plex Sans', color: C.text, borderLeft: `14px solid ${C.accent}` }, [
     el('div', { display: 'flex', flexDirection: 'column' }, [
-      el('div', { fontSize: 24, fontWeight: 500, letterSpacing: 4, textTransform: 'uppercase', color: C.accent }, eyebrow),
-      el('div', { fontFamily: 'Space Grotesk', fontWeight: 700, fontSize: title.length > 28 ? 64 : 84, lineHeight: 1.05, letterSpacing: -2, marginTop: 28 }, title),
-      el('div', { fontSize: 32, lineHeight: 1.4, color: C.muted, marginTop: 28, maxWidth: 980 }, summary),
+      el('div', { fontFamily: 'IBM Plex Mono', fontSize: 24, color: C.muted }, eyebrow),
+      el('div', { fontFamily: 'Source Serif 4', fontWeight: 600, fontSize: title.length > 28 ? 64 : 84, lineHeight: 1.08, marginTop: 24 }, title),
+      el('div', { fontSize: 32, lineHeight: 1.4, color: C.muted, marginTop: 24, maxWidth: 1000 }, summary),
     ]),
-    el('div', { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: `1px solid ${C.line}`, paddingTop: 28 }, [
-      el('div', { fontSize: 26, color: C.accent, maxWidth: 760 }, tags),
-      el('div', { display: 'flex', fontFamily: 'Space Grotesk', fontWeight: 700, fontSize: 40 }, [
-        el('span', {}, 'DE'), el('span', { color: C.accent }, '.'),
-      ]),
+    el('div', { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: `1px solid ${C.line}`, paddingTop: 26 }, [
+      el('div', { fontFamily: 'IBM Plex Mono', fontSize: 24, color: C.accent, maxWidth: 760 }, tags),
+      el('div', { fontFamily: 'Source Serif 4', fontWeight: 600, fontSize: 32 }, 'Daniel Escolar'),
     ]),
   ]);
   const svg = await satori(tree as any, { width: 1200, height: 630, fonts });

@@ -1,0 +1,31 @@
+---
+// «Cómo lo detectaría»: la otra mitad de cada laboratorio, vista desde el SOC.
+import { Code } from 'astro:components';
+import type { CollectionEntry } from 'astro:content';
+import shikiTheme from '../lib/shiki-theme.mjs';
+
+interface Props {
+  deteccion: CollectionEntry<'deteccion'>['data'];
+}
+const { resumen, senales, regla } = Astro.props.deteccion;
+const lang = { Sigma: 'yaml', auditd: 'shell', 'ES|QL': 'sql' }[regla.formato] as 'yaml' | 'shell' | 'sql';
+---
+<section class="deteccion" aria-labelledby="como-lo-detectaria">
+  <h2 id="como-lo-detectaria">Cómo lo detectaría</h2>
+  <p class="deteccion-resumen">{resumen}</p>
+  <div class="deteccion-tabla" role="region" aria-label="Señales por fase" tabindex="0">
+    <table>
+      <thead>
+        <tr><th scope="col">Fase</th><th scope="col">Dónde mirar</th><th scope="col">Qué buscar</th></tr>
+      </thead>
+      <tbody>
+        {senales.map((s) => (
+          <tr><th scope="row">{s.fase}</th><td>{s.fuente}</td><td>{s.buscar}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <h3>{regla.titulo} <span class="formato">{regla.formato}</span></h3>
+  <Code code={regla.codigo.trimEnd()} lang={lang} theme={shikiTheme as any} />
+  <p class="deteccion-nota">Es una propuesta escrita a partir del recorrido. No la he probado contra la telemetría de la máquina.</p>
+</section>

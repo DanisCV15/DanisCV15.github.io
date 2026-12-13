@@ -8,6 +8,7 @@ Hecho con [Astro](https://astro.build). Cada laboratorio y cada proyecto es un a
 
 ## Qué se genera al compilar
 
+- Al final de cada máquina, la sección «Cómo lo detectaría»: señales por fase, fuente de logs y una regla (Sigma, auditd o ES|QL). Los datos están en `src/data/deteccion.yaml`, con la misma clave que el archivo del laboratorio.
 - Una página por laboratorio y proyecto, y una por etiqueta (`etiqueta-suid.html`) con los laboratorios que la usan.
 - Una miniatura de 640×320 por laboratorio (`thumbs/`), recortada de su primera captura.
 - Una imagen de vista previa de 1200×630 por laboratorio y para la portada (`og/`), para cuando se comparte un enlace en LinkedIn. Se dibuja con satori y resvg a partir del título, el resumen y las etiquetas.

@@ -1,17 +1,18 @@
-// Tema de resaltado de código con la paleta de la web (fondo del panel y verde lima).
+// Tema de resaltado de código con la paleta de la web: papel, tinta y óxido.
+// Todos los colores superan 4,5:1 de contraste sobre el fondo del código.
 const c = {
-  bg: '#111c26',
-  text: '#edf2f5',
-  muted: '#7f909e',
-  accent: '#b9ef76',
-  warm: '#f3c98b',
-  cool: '#8cc8f0',
-  rose: '#f09cb4',
+  bg: '#efebe1',
+  text: '#1c1d20',
+  muted: '#5e6268',
+  accent: '#9c2f1c',
+  warm: '#3d6621',
+  cool: '#1f5583',
+  rose: '#7f2856',
 };
 
 export default {
   name: 'portfolio',
-  type: 'dark',
+  type: 'light',
   colors: { 'editor.background': c.bg, 'editor.foreground': c.text },
   tokenColors: [
     { settings: { foreground: c.text } },
@@ -22,6 +23,6 @@ export default {
     { scope: ['constant.numeric', 'constant.language', 'constant.character', 'variable.other.constant'], settings: { foreground: c.rose } },
     { scope: ['variable.parameter', 'variable.other.normal.shell', 'punctuation.definition.variable', 'constant.other.option'], settings: { foreground: c.cool } },
     { scope: ['entity.name.tag', 'entity.other.attribute-name', 'support.type.property-name'], settings: { foreground: c.accent } },
-    { scope: ['keyword.operator', 'punctuation'], settings: { foreground: '#c3ced6' } },
+    { scope: ['keyword.operator', 'punctuation'], settings: { foreground: '#45484e' } },
   ],
 };
