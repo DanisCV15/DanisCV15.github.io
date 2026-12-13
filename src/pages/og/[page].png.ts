@@ -12,7 +12,7 @@ const fonts = [
   { name: 'Schibsted Grotesk', data: font('schibsted-grotesk', 'schibsted-grotesk-latin-400-normal.woff'), weight: 400 as const },
 ];
 
-const C = { bg: '#0a101c', line: '#24314a', text: '#e9eef6', muted: '#9ba8be', red: '#ff5468', blue: '#6b97ff' };
+const C = { bg: '#0a101c', line: '#24314a', text: '#e9eef6', muted: '#9ba8be', red: '#f2a93b', blue: '#3cc8b4' };
 type Card = { eyebrow: string; title: string; summary: string; tags: string };
 
 export const getStaticPaths = (async () => {

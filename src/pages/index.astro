@@ -57,12 +57,12 @@ const jsonld = {
       <p class="hero-texto">Vengo del desarrollo web, así que me gusta entender cómo está hecha una aplicación antes de buscar por dónde falla. eJPTv2, Técnico Superior en DAW y SOC Level 1 de TryHackMe en curso.</p>
       <p class="hero-enlaces"><a class="button primary" href={linkedin}>LinkedIn</a> <a class="button" href="https://github.com/DanisCV15">GitHub</a></p>
       <div class="lados">
-        <a class="lado lado-rojo" href="#laboratorios">
+        <a class="lado puerta-ataque" href="#laboratorios">
           <h2>Ataque</h2>
           <p>{total - 1} máquinas de Hack The Box, Hack4u y otras plataformas, explicadas paso a paso: cómo entré y cómo escalé, con cada paso mapeado a MITRE ATT&CK.</p>
           <span>Ver los laboratorios</span>
         </a>
-        <a class="lado lado-azul" href="lab-windows-blue-team.html">
+        <a class="lado puerta-defensa" href="lab-windows-blue-team.html">
           <h2>Defensa</h2>
           <p>Cada máquina termina con cómo la detectaría: qué logs mirar y una regla en Sigma, auditd o ES|QL. Además, un laboratorio de SOC en Windows con LimaCharlie y Defender.</p>
           <span>Ver el laboratorio de SOC</span>
@@ -112,7 +112,7 @@ const jsonld = {
 
     <section id="tecnicas" aria-labelledby="tecnicas-titulo">
       <h2 id="tecnicas-titulo">Lo que he practicado, técnica a técnica</h2>
-      <p class="lead">Cada paso de los {mappedLabs} laboratorios está mapeado a MITRE ATT&CK: {techCount.size} técnicas en total. Cuanto más intenso el rojo, en más laboratorios aparece. Pulsa una para ver dónde la usé.</p>
+      <p class="lead">Cada paso de los {mappedLabs} laboratorios está mapeado a MITRE ATT&CK: {techCount.size} técnicas en total. Cuanto más intenso el ámbar, en más laboratorios aparece. Pulsa una para ver dónde la usé.</p>
       <div class="matrix">
         {matrix.map((t) => (
           <div class="matrix-col">

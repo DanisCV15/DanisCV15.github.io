@@ -1,12 +1,12 @@
-// Tema de resaltado de código oscuro: rojo para palabras clave y azul para funciones y
+// Tema de resaltado de código oscuro: ámbar para palabras clave y turquesa para funciones y
 // opciones. Todos los colores superan 4,5:1 sobre el fondo del código.
 const c = {
   bg: '#0d1524',
   text: '#e9eef6',
   muted: '#8d9ab0',
-  accent: '#ff7d8c',
-  warm: '#9fd89a',
-  cool: '#8fb2ff',
+  accent: '#f2b453',
+  warm: '#c3d98a',
+  cool: '#5fd6c4',
   rose: '#d9a8ff',
 };
 

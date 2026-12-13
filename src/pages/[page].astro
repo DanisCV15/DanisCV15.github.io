@@ -68,10 +68,10 @@ const jsonld = {
     <dl class="ficha-maquina" data-pagefind-ignore>
       <div><dt>Sistema</dt><dd>{d.system}</dd></div>
       {plataforma && <div><dt>Plataforma</dt><dd>{plataforma}</dd></div>}
-      {d.cadena.length > 0 && <div class="ficha-roja"><dt>Ataque</dt><dd>{d.cadena.length} {d.cadena.length === 1 ? 'paso' : 'pasos'}, {tecnicasLab} {tecnicasLab === 1 ? 'técnica' : 'técnicas'} ATT&CK</dd></div>}
+      {d.cadena.length > 0 && <div class="ficha-ataque"><dt>Ataque</dt><dd>{d.cadena.length} {d.cadena.length === 1 ? 'paso' : 'pasos'}, {tecnicasLab} {tecnicasLab === 1 ? 'técnica' : 'técnicas'} ATT&CK</dd></div>}
       {deteccion
-        ? <div class="ficha-azul"><dt>Detección</dt><dd><a href="#como-lo-detectaria">{deteccion.data.senales.length} señales y una regla {deteccion.data.regla.formato}</a></dd></div>
-        : d.kind !== 'Laboratorio' && <div class="ficha-azul"><dt>Enfoque</dt><dd>{d.kind}</dd></div>}
+        ? <div class="ficha-defensa"><dt>Detección</dt><dd><a href="#como-lo-detectaria">{deteccion.data.senales.length} señales y una regla {deteccion.data.regla.formato}</a></dd></div>
+        : d.kind !== 'Laboratorio' && <div class="ficha-defensa"><dt>Enfoque</dt><dd>{d.kind}</dd></div>}
     </dl>
   )}
   {isLab && <AttackChain cadena={d.cadena} headings={headings} defensive={d.kind !== 'Laboratorio'} />}
