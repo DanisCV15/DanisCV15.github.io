@@ -1,5 +1,5 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import LabCard from '../components/LabCard.astro';
 import { AUTHOR, personJsonLd, slugify, tagHref } from '../lib/site';
@@ -9,9 +9,7 @@ const labs = (await getCollection('labs')).sort((a, b) => a.data.order - b.data.
 const proyectos = (await getCollection('proyectos')).sort((a, b) => a.data.order - b.data.order);
 const total = labs.length;
 const detecciones = (await getCollection('deteccion')).length;
-// Laboratorio de la portada: su cadena de ataque frente a lo que lo habría delatado.
-const destacado = labs.find((l) => l.id === 'broker')!;
-const destacadoDet = (await getEntry('deteccion', 'broker'))!.data;
+
 const linkedin = AUTHOR.linkedin;
 // Etiquetas que aparecen en al menos dos laboratorios, de más a menos usadas.
 const tagCounts = new Map<string, { name: string; n: number }>();
@@ -56,37 +54,60 @@ const jsonld = {
     <header class="hero">
       <h1>Daniel Escolar</h1>
       <p class="hero-rol">Técnico en ciberseguridad. Trabajo tanto en SOC como en pentesting.</p>
-      <p class="hero-texto">Vengo del desarrollo web, así que me gusta entender cómo está hecha una aplicación antes de buscar por dónde falla. Aquí documento las máquinas que resuelvo: cómo entré y qué rastro habría dejado el ataque.</p>
-      <p class="hero-credenciales">eJPTv2, Técnico Superior en DAW y SOC Level 1 de TryHackMe en curso.</p>
+      <p class="hero-texto">Vengo del desarrollo web, así que me gusta entender cómo está hecha una aplicación antes de buscar por dónde falla. eJPTv2, Técnico Superior en DAW y SOC Level 1 de TryHackMe en curso.</p>
       <p class="hero-enlaces"><a class="button primary" href={linkedin}>LinkedIn</a> <a class="button" href="https://github.com/DanisCV15">GitHub</a></p>
+      <div class="lados">
+        <a class="lado lado-rojo" href="#laboratorios">
+          <h2>Ataque</h2>
+          <p>{total - 1} máquinas de Hack The Box, Hack4u y otras plataformas, explicadas paso a paso: cómo entré y cómo escalé, con cada paso mapeado a MITRE ATT&CK.</p>
+          <span>Ver los laboratorios</span>
+        </a>
+        <a class="lado lado-azul" href="lab-windows-blue-team.html">
+          <h2>Defensa</h2>
+          <p>Cada máquina termina con cómo la detectaría: qué logs mirar y una regla en Sigma, auditd o ES|QL. Además, un laboratorio de SOC en Windows con LimaCharlie y Defender.</p>
+          <span>Ver el laboratorio de SOC</span>
+        </a>
+      </div>
     </header>
 
-    <section class="duelo" aria-labelledby="duelo-titulo">
-      <div class="duelo-cabecera">
-        <h2 id="duelo-titulo">{destacado.data.title}, desde los dos lados</h2>
-        <a href={`lab-${destacado.id}.html`}>Leer el laboratorio completo</a>
+    <section id="laboratorios" aria-labelledby="laboratorios-titulo">
+      <h2 id="laboratorios-titulo">Laboratorios</h2>
+      <p class="lead">Busca por máquina, técnica o comando. Las marcadas con «Detección» terminan con qué rastro deja el ataque y una regla para cazarlo ({detecciones} de {total}).</p>
+      <div class="toolbar">
+        <input id="search" type="search" aria-label="Buscar laboratorios" placeholder="Buscar en el texto: máquina, técnica, comando…">
+        <select id="system" aria-label="Filtrar por sistema">
+          <option value="">Todos los sistemas</option>
+          <option value="Linux">Linux</option>
+          <option value="Windows">Windows</option>
+        </select>
       </div>
-      <div class="duelo-columnas">
-        <div class="duelo-ataque">
-          <h3>Cómo entré</h3>
-          <ol>
-            {destacado.data.cadena.map((paso) => (
-              <li>
-                <strong>{paso.seccion}</strong>
-                <span class="duelo-tecnicas">{paso.tecnicas.join(', ')}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div class="duelo-defensa">
-          <h3>Qué lo habría delatado</h3>
-          <ul>
-            {destacadoDet.senales.map((s) => (
-              <li><strong>{s.fase}.</strong> {s.buscar} <span class="duelo-fuente">{s.fuente}</span></li>
-            ))}
-          </ul>
-        </div>
+      <nav class="tag-index" aria-label="Laboratorios por etiqueta">
+        <span class="muted">Por etiqueta:</span>
+        {topTags.map((t) => <a href={tagHref(t.name)}>{t.name} <span class="muted">{t.n}</span></a>)}
+      </nav>
+      <p id="filtro-tecnica" class="filter-chip" hidden>Técnica <b></b> <button type="button">Quitar filtro</button></p>
+      <p id="count" role="status" aria-live="polite">{total} laboratorios</p>
+      <div class="grid">
+        {labs.map((lab) => <LabCard lab={lab} />)}
       </div>
+      <p id="empty" hidden class="muted">No hay laboratorios que coincidan. Prueba otra búsqueda.</p>
+      <noscript><p class="notice">El catálogo completo está disponible. Activa JavaScript para utilizar la búsqueda y los filtros.</p></noscript>
+    </section>
+
+    <section id="proyectos" aria-labelledby="proyectos-titulo">
+      <h2 id="proyectos-titulo">Proyectos</h2>
+      {proyectos.map(({ id, data }) => (
+        <a class="feature" href={`proyecto-${id}.html`}>
+          <div class="feature-text">
+            <p class="meta">{data.kind}, {data.year}</p>
+            <h3>{data.cardTitle}</h3>
+            <p>{data.cardSummary}</p>
+            <p class="meta">{data.cardTags.replaceAll(' · ', ', ')}</p>
+            <span class="read">{data.readLabel}</span>
+          </div>
+          <img src={`/${data.cardImage}`} alt={data.cardImageAlt} width="960" height="475" loading="lazy" decoding="async">
+        </a>
+      ))}
     </section>
 
     <section id="tecnicas" aria-labelledby="tecnicas-titulo">
@@ -111,46 +132,6 @@ const jsonld = {
         ))}
       </div>
       <p class="matrix-note muted">Dentro de cada laboratorio, las técnicas enlazan con su ficha en <a href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&CK</a>.</p>
-    </section>
-
-    <section id="proyectos" aria-labelledby="proyectos-titulo">
-      <h2 id="proyectos-titulo">Proyectos</h2>
-      {proyectos.map(({ id, data }) => (
-        <a class="feature" href={`proyecto-${id}.html`}>
-          <div class="feature-text">
-            <p class="meta">{data.kind}, {data.year}</p>
-            <h3>{data.cardTitle}</h3>
-            <p>{data.cardSummary}</p>
-            <p class="meta">{data.cardTags.replaceAll(' · ', ', ')}</p>
-            <span class="read">{data.readLabel}</span>
-          </div>
-          <img src={`/${data.cardImage}`} alt={data.cardImageAlt} width="960" height="475" loading="lazy" decoding="async">
-        </a>
-      ))}
-    </section>
-
-    <section id="laboratorios" aria-labelledby="laboratorios-titulo">
-      <h2 id="laboratorios-titulo">Laboratorios</h2>
-      <p class="lead">{total - 1} máquinas de Hack The Box, Hack4u y otras plataformas, y un laboratorio defensivo en Windows. Las {detecciones} máquinas terminan con cómo lo detectaría: qué logs mirar y una regla en Sigma, auditd o ES|QL.</p>
-      <div class="toolbar">
-        <input id="search" type="search" aria-label="Buscar laboratorios" placeholder="Buscar en el texto: máquina, técnica, comando…">
-        <select id="system" aria-label="Filtrar por sistema">
-          <option value="">Todos los sistemas</option>
-          <option value="Linux">Linux</option>
-          <option value="Windows">Windows</option>
-        </select>
-      </div>
-      <nav class="tag-index" aria-label="Laboratorios por etiqueta">
-        <span class="muted">Por etiqueta:</span>
-        {topTags.map((t) => <a href={tagHref(t.name)}>{t.name} <span class="muted">{t.n}</span></a>)}
-      </nav>
-      <p id="filtro-tecnica" class="filter-chip" hidden>Técnica <b></b> <button type="button">Quitar filtro</button></p>
-      <p id="count" role="status" aria-live="polite">{total} laboratorios</p>
-      <div class="grid lista">
-        {labs.map((lab) => <LabCard lab={lab} />)}
-      </div>
-      <p id="empty" hidden class="muted">No hay laboratorios que coincidan. Prueba otra búsqueda.</p>
-      <noscript><p class="notice">El catálogo completo está disponible. Activa JavaScript para utilizar la búsqueda y los filtros.</p></noscript>
     </section>
 
     <section id="perfil" class="split" aria-labelledby="perfil-titulo">

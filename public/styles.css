@@ -1,5 +1,5 @@
-/* Ataque y defensa. Rojo para lo ofensivo (cadena de ataque, técnicas), azul para la
-   detección. Todo lo demás es tinta azul marino sobre gris frío, sin decoración.
+/* Ataque y defensa sobre fondo oscuro. Rojo para lo ofensivo (cadena de ataque, técnicas),
+   azul para la detección. Todo lo demás, texto claro sobre azul noche, sin decoración.
    Una sola familia, Archivo: expandida y muy gruesa en titulares, normal en el texto. */
 /* El «&» de Archivo se confunde con una «Ɛ» (ATT&CK): solo ese carácter sale de Arial. */
 @font-face {
@@ -8,16 +8,18 @@
   unicode-range: U+0026;
 }
 :root {
-  --bg: #eef1f5;
-  --surface: #ffffff;
-  --ink: #13203a;
-  --muted: #4e5a6e;
-  --line: #cdd4de;
-  --red: #c8102e;
-  --red-soft: #fbe9ec;
-  --blue: #1a4fd6;
-  --blue-soft: #e8eefc;
-  --code-bg: #f6f8fb;
+  color-scheme: dark;
+  --bg: #0a101c;
+  --surface: #111a2b;
+  --surface-2: #172238;
+  --ink: #e9eef6;
+  --muted: #9ba8be;
+  --line: #24314a;
+  --red: #ff5468;
+  --red-soft: #3a1822;
+  --blue: #6b97ff;
+  --blue-soft: #162446;
+  --code-bg: #0d1524;
   --font: "Amp", "Archivo Variable", "Archivo", system-ui, sans-serif;
   --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
   --ancho: 1120px;
@@ -100,7 +102,7 @@ h3 {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
   backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--line);
 }
@@ -147,11 +149,12 @@ nav a:hover {
 }
 .button.primary {
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
 }
 .button.primary:hover {
   background: var(--blue);
-  color: #fff;
+  border-color: var(--blue);
+  color: var(--bg);
 }
 .actions {
   display: flex;
@@ -188,105 +191,52 @@ nav a:hover {
   margin: 28px 0 0;
 }
 
-/* El laboratorio de la portada, desde los dos lados */
-.duelo {
-  padding: 0 0 72px;
-  border: 0;
-}
-.duelo-cabecera {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px 24px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-.duelo-cabecera h2 {
-  font-size: clamp(22px, 2.4vw, 28px);
-  margin: 0;
-}
-.duelo-cabecera a {
-  font-weight: 600;
-}
-.duelo-columnas {
+/* Las dos puertas de la portada: ataque y defensa */
+.lados {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 56px;
+}
+.lado {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px 30px;
   background: var(--surface);
   border-radius: 14px;
-  box-shadow: 0 1px 0 var(--line), 0 18px 40px -28px #13203a55;
-  overflow: hidden;
+  border-top: 5px solid;
+  text-decoration: none;
 }
-.duelo-ataque,
-.duelo-defensa {
-  padding: 28px 30px 30px;
+.lado-rojo {
+  border-top-color: var(--red);
 }
-.duelo-ataque {
-  border-top: 6px solid var(--red);
+.lado-azul {
+  border-top-color: var(--blue);
 }
-.duelo-defensa {
-  border-top: 6px solid var(--blue);
-  background: var(--blue-soft);
+.lado h2 {
+  font-size: clamp(26px, 3vw, 34px);
+  margin: 0;
 }
-.duelo h3 {
-  font-size: 20px;
-  margin-bottom: 16px;
-}
-.duelo-ataque h3 {
+.lado-rojo h2 {
   color: var(--red);
 }
-.duelo-defensa h3 {
+.lado-azul h2 {
   color: var(--blue);
 }
-.duelo ol,
-.duelo ul {
+.lado p {
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.duelo ol {
-  counter-reset: paso;
-}
-.duelo ol li {
-  counter-increment: paso;
-  position: relative;
-  padding: 0 0 18px 42px;
-}
-.duelo ol li::before {
-  content: counter(paso);
-  position: absolute;
-  left: 0;
-  top: -2px;
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--red);
-  color: #fff;
-  font-weight: 800;
-  font-size: 15px;
-}
-.duelo ol li strong {
-  display: block;
-  font-size: 17px;
-}
-.duelo-tecnicas {
-  font-size: 14px;
   color: var(--muted);
+  flex: 1;
 }
-.duelo ul li {
-  padding: 0 0 14px;
-  font-size: 16px;
+.lado span {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-.duelo ul li + li {
-  padding-top: 14px;
-  border-top: 1px solid #c9d6f5;
-}
-.duelo-fuente {
-  display: block;
-  font-size: 14px;
-  color: var(--muted);
-  margin-top: 2px;
+.lado:hover {
+  color: inherit;
+  background: var(--surface-2);
 }
 
 /* Secciones */
@@ -371,7 +321,7 @@ section {
   padding: 7px 10px;
   border: 0;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--red) calc(var(--heat) * 55%), var(--surface));
+  background: color-mix(in srgb, #c42a3f calc(var(--heat) * 85%), var(--surface));
 }
 .tech:hover {
   box-shadow: 0 0 0 2px var(--ink);
@@ -450,34 +400,20 @@ input {
   gap: 14px;
   margin-top: 16px;
 }
-.grid.lista {
-  grid-template-columns: 1fr;
-  gap: 0;
-  background: var(--surface);
-  border-radius: 14px;
-  box-shadow: 0 1px 0 var(--line);
-  overflow: hidden;
-}
 .card {
-  display: grid;
-  grid-template-columns: 150px 1fr auto;
-  gap: 22px;
-  align-items: center;
-  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 0 20px;
   background: var(--surface);
+  border-radius: 12px;
+  overflow: hidden;
   text-decoration: none;
-}
-.card + .card {
-  border-top: 1px solid var(--line);
-}
-.grid:not(.lista) .card {
-  border-radius: 14px;
-  box-shadow: 0 1px 0 var(--line);
 }
 .card:hover,
 .card:focus-visible {
   color: inherit;
-  background: #f7f9fc;
+  background: var(--surface-2);
 }
 .card:hover .card-title {
   text-decoration: underline;
@@ -488,16 +424,15 @@ input {
 }
 .card-thumb {
   aspect-ratio: 2 / 1;
-  border-radius: 6px;
+  background: var(--code-bg);
   overflow: hidden;
-  background: var(--bg);
 }
 .card-thumb span {
   display: grid;
   place-items: center;
   height: 100%;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--muted);
 }
 .card-thumb img {
@@ -506,6 +441,13 @@ input {
   height: 100%;
   object-fit: cover;
   object-position: top;
+}
+.card-texto,
+.card-lados {
+  padding: 0 20px;
+}
+.card-texto {
+  flex: 1;
 }
 .card .card-title {
   font-size: 21px;
@@ -548,7 +490,7 @@ input {
   overflow-wrap: anywhere;
 }
 .card .hit mark {
-  background: #fff1a8;
+  background: #5c4a00;
   color: var(--ink);
 }
 .filter-chip {
@@ -660,7 +602,7 @@ input {
 }
 .fichas li:first-child {
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
 }
 .fichas a {
   text-decoration: none;
@@ -778,7 +720,7 @@ nav.cadena {
   place-items: center;
   border-radius: 50%;
   background: var(--red);
-  color: #fff;
+  color: var(--bg);
   font-size: 14px;
   font-weight: 800;
 }
@@ -838,7 +780,7 @@ nav.cadena {
   text-align: left;
   vertical-align: top;
   padding: 10px 14px 10px 0;
-  border-bottom: 1px solid #c9d6f5;
+  border-bottom: 1px solid #2a3d68;
 }
 .deteccion thead th {
   font-weight: 700;
@@ -861,15 +803,15 @@ nav.cadena {
   font-stretch: 100%;
   letter-spacing: 0;
   vertical-align: middle;
-  color: #fff;
+  color: var(--bg);
   background: var(--blue);
   border-radius: 999px;
   padding: 3px 10px;
   margin-left: 8px;
 }
 .deteccion pre {
-  background: var(--surface);
-  border-color: #c9d6f5;
+  background: var(--code-bg);
+  border-color: #2a3d68;
 }
 .deteccion-nota {
   font-size: 14px;
@@ -981,11 +923,11 @@ nav.cadena {
   margin: 0;
   padding: 56px 72px 24px;
   border: 0;
-  background: #13203af2;
+  background: #05080ff2;
   color: #fff;
 }
 .visor::backdrop {
-  background: #13203acc;
+  background: #05080fcc;
 }
 .visor figure {
   margin: 0;
@@ -1011,8 +953,8 @@ nav.cadena {
 .visor button {
   position: absolute;
   font: 700 20px/1 var(--font);
-  color: var(--ink);
-  background: #fff;
+  color: var(--bg);
+  background: var(--ink);
   border: 0;
   border-radius: 50%;
   width: 44px;
@@ -1056,7 +998,7 @@ footer {
   left: 20px;
   top: 12px;
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
   z-index: 20;
   padding: 10px 14px;
   border-radius: 999px;
@@ -1075,7 +1017,7 @@ footer {
   .hero {
     padding: 56px 0 36px;
   }
-  .duelo-columnas,
+  .lados,
   .split,
   .feature {
     grid-template-columns: 1fr;
@@ -1086,12 +1028,6 @@ footer {
   }
   .grid {
     grid-template-columns: repeat(2, 1fr);
-  }
-  .card {
-    grid-template-columns: 110px 1fr;
-  }
-  .card-lados {
-    grid-column: 2;
   }
 }
 @media (max-width: 560px) {
@@ -1111,26 +1047,11 @@ footer {
   section {
     padding: 52px 0;
   }
-  .duelo {
-    padding-bottom: 52px;
-  }
-  .duelo-ataque,
-  .duelo-defensa {
+  .lado {
     padding: 22px 20px;
   }
   .grid {
     grid-template-columns: 1fr;
-  }
-  .card {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 18px;
-  }
-  .card-thumb {
-    display: none;
-  }
-  .card-lados {
-    grid-column: 1;
   }
   .toolbar {
     display: block;
