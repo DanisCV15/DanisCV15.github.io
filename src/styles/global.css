@@ -1,14 +1,14 @@
 /* Un solo color, morado: la mezcla de rojo (ataque) y azul (defensa), como en un purple team.
    Sin franjas ni bloques de dos colores; ataque y defensa se distinguen por sus títulos.
    Todo lo demás, texto claro sobre azul noche, sin decoración.
-   Una sola familia, Schibsted Grotesk (editorial, compacta), y JetBrains Mono solo para código. */
+   Una sola familia, Schibsted Grotesk (editorial, compacta), y la monoespaciada del sistema para el código. */
 :root {
   color-scheme: dark;
-  --bg: #07080f;
-  --surface: #10121d;
-  --surface-2: #171a29;
-  --ink: #eef0f7;
-  --muted: #9da3b8;
+  --bg: #0b0d16;
+  --surface: #131624;
+  --surface-2: #1a1e30;
+  --ink: #cfd3df;
+  --muted: #959bb0;
   --line: #262a3d;
   --acento: #a98bff;
   --acento-fuerte: #8b5cf6;
@@ -19,7 +19,7 @@
   --defensa-suave: var(--acento-suave);
   --code-bg: #0d1524;
   --font: "Schibsted Grotesk Variable", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --mono: ui-monospace, "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
   --ancho: 1120px;
 }
 * {
@@ -299,24 +299,14 @@ nav a:hover {
   background: var(--acento-suave);
 }
 .lado-icono {
-  width: 120px;
-  height: 24px;
-  margin-bottom: 6px;
-}
-.lado-icono line {
-  stroke: var(--line);
-  stroke-width: 3;
-}
-.lado-icono circle {
-  fill: var(--acento);
-}
-.lado-icono .hueco {
-  fill: var(--surface);
+  width: 34px;
+  height: 34px;
+  margin-bottom: 4px;
+  fill: none;
   stroke: var(--acento);
-  stroke-width: 3;
-}
-.lado[aria-pressed="true"] .lado-icono .hueco {
-  fill: var(--acento-suave);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .lado-titulo {
   font-size: clamp(28px, 3.2vw, 38px);
@@ -661,29 +651,18 @@ input {
   font-size: 14px;
   margin-top: 4px;
 }
-.mini-cadena {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 120px;
-  justify-content: flex-end;
+.card-lado {
+  margin: 0;
+  justify-self: end;
 }
-.mini-cadena i {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--acento);
-}
-.mini-cadena .hueco {
-  background: none;
-  box-shadow: inset 0 0 0 2px var(--acento);
-}
-body[data-lectura="defensa"] .mini-cadena i:not(.hueco) {
-  background: var(--line);
-}
-body[data-lectura="defensa"] .mini-cadena .hueco {
-  background: var(--acento);
-  box-shadow: none;
+.card-lado span {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--acento);
+  background: var(--acento-suave);
+  border-radius: 999px;
+  padding: 4px 12px;
 }
 .card .hit {
   display: block;
@@ -1319,8 +1298,8 @@ footer {
     grid-template-columns: 1fr;
     gap: 8px;
   }
-  .mini-cadena {
-    justify-content: flex-start;
+  .card-lado {
+    justify-self: start;
   }
 }
 @media (max-width: 560px) {

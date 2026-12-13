@@ -1,7 +1,7 @@
 ---
 // Fila de laboratorio con dos lecturas: cómo entré (ataque) y qué lo delata (defensa).
 // La portada elige cuál se ve con el atributo data-lectura de <body>; sin JavaScript, ataque.
-// A la derecha, la cadena en miniatura: un punto por paso y uno hueco si hay detección.
+// A la derecha, una etiqueta: los pasos del ataque o el formato de la regla.
 import { getEntry, type CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -16,7 +16,6 @@ const tecnicas = [...new Set(data.cadena.flatMap((p) => p.tecnicas))];
 const fuentes = det ? [...new Set(det.senales.map((s) => s.fuente))].slice(0, 3).join('; ') : '';
 const plataforma = data.title.includes('Hack4u') ? 'Hack4u' : data.title.includes('HTB') ? 'Hack The Box' : data.kind !== 'Laboratorio' ? data.kind : '';
 const pasos = data.cadena.length;
-const cadenaTexto = `${pasos} ${pasos === 1 ? 'paso' : 'pasos'} de ataque${det ? ` y una regla ${det.regla.formato}` : ''}`;
 ---
 <a class="card" href={`lab-${id}.html`} data-system={data.system} data-search={data.keywords} data-tecnicas={tecnicas.join(' ')}>
   <div class="card-nombre">
@@ -34,7 +33,8 @@ const cadenaTexto = `${pasos} ${pasos === 1 ? 'paso' : 'pasos'} de ataque${det ?
         : <><p>{data.cardSummary ?? data.summary}</p><p class="tags">{data.tagLine ?? data.tags.join(', ')}</p></>}
     </div>
   </div>
-  <span class="mini-cadena" role="img" aria-label={cadenaTexto}>
-    {data.cadena.map(() => <i></i>)}{det && <i class="hueco"></i>}
-  </span>
+  <p class="card-lado">
+    <span class="lectura-ataque">{data.kind !== 'Laboratorio' ? data.kind : `${pasos} ${pasos === 1 ? 'paso' : 'pasos'}`}</span>
+    <span class="lectura-defensa">{det ? `Regla ${det.regla.formato}` : data.kind}</span>
+  </p>
 </a>

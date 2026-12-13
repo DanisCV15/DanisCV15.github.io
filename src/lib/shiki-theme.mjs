@@ -2,7 +2,7 @@
 // opciones. Todos los colores superan 4,5:1 sobre el fondo del código.
 const c = {
   bg: '#0d1524',
-  text: '#e9eef6',
+  text: '#cfd3df',
   muted: '#8d9ab0',
   accent: '#c3a5ff',
   warm: '#c3d98a',

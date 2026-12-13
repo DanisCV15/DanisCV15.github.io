@@ -7,7 +7,8 @@ import shikiTheme from './src/lib/shiki-theme.mjs';
 export default defineConfig({
   site: 'https://daniscv15.github.io',
   // Genera lab-bank.html en vez de lab-bank/index.html para conservar las URL publicadas.
-  build: { format: 'file' },
+  // CSS dentro del HTML: con la caché fría de GitHub Pages, cada archivo aparte añade segundos.
+  build: { format: 'file', inlineStylesheets: 'always' },
   integrations: [
     sitemap({
       filter: (page) => !/\/404(\.html)?$/.test(page),
