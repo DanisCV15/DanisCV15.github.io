@@ -1,7 +1,6 @@
 ---
-// Fila de laboratorio con dos lecturas: cómo entré (ataque) y qué lo delata (defensa).
-// La portada elige cuál se ve con el atributo data-lectura de <body>; sin JavaScript, ataque.
-// A la derecha, una etiqueta: los pasos del ataque o el formato de la regla.
+// Fila de laboratorio: nombre, resumen y, a la derecha, los pasos del ataque y el formato de la regla.
+// Las dos lecturas (atacante y defensor) se eligen dentro de la página de la máquina.
 import { getEntry, type CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -13,7 +12,6 @@ const { id, data } = Astro.props.lab;
 const Heading = Astro.props.level === 2 ? 'h2' : 'h3';
 const det = (await getEntry('deteccion', id))?.data;
 const tecnicas = [...new Set(data.cadena.flatMap((p) => p.tecnicas))];
-const fuentes = det ? [...new Set(det.senales.map((s) => s.fuente))].slice(0, 3).join('; ') : '';
 const plataforma = data.title.includes('Hack4u') ? 'Hack4u' : data.title.includes('HTB') ? 'Hack The Box' : data.kind !== 'Laboratorio' ? data.kind : '';
 const pasos = data.cadena.length;
 ---
@@ -23,18 +21,11 @@ const pasos = data.cadena.length;
     <p class="card-sistema">{data.system}{plataforma && `, ${plataforma}`}</p>
   </div>
   <div class="card-texto">
-    <div class="lectura-ataque">
-      <p>{data.cardSummary ?? data.summary}</p>
-      <p class="tags">{data.tags.join(', ')}</p>
-    </div>
-    <div class="lectura-defensa">
-      {det
-        ? <><p>{det.resumen}</p><p class="tags">Regla {det.regla.formato}. Fuentes: {fuentes}.</p></>
-        : <><p>{data.cardSummary ?? data.summary}</p><p class="tags">{data.tagLine ?? data.tags.join(', ')}</p></>}
-    </div>
+    <p>{data.cardSummary ?? data.summary}</p>
+    <p class="tags">{data.tags.join(', ')}</p>
   </div>
   <p class="card-lado">
-    <span class="lectura-ataque">{data.kind !== 'Laboratorio' ? data.kind : `${pasos} ${pasos === 1 ? 'paso' : 'pasos'}`}</span>
-    <span class="lectura-defensa">{det ? `Regla ${det.regla.formato}` : data.kind}</span>
+    <span>{data.kind !== 'Laboratorio' ? data.kind : `${pasos} ${pasos === 1 ? 'paso' : 'pasos'}`}</span>
+    {det && <span>Regla {det.regla.formato}</span>}
   </p>
 </a>

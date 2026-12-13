@@ -105,3 +105,33 @@
   );
   headings.forEach((h) => observer.observe(h));
 })();
+
+// Dos lecturas de la máquina: atacante (el writeup) o defensor (señales y regla).
+// La elección viene de la portada y se recuerda durante la visita.
+(() => {
+  const bar = document.querySelector(".lectura-lab");
+  if (!bar) return;
+  const btns = [...bar.querySelectorAll("button[data-lectura]")];
+  function set(modo) {
+    document.body.dataset.lectura = modo;
+    for (const b of btns) b.setAttribute("aria-pressed", String(b.dataset.lectura === modo));
+    try { sessionStorage.setItem("lectura", modo); } catch {}
+  }
+  set(document.body.dataset.lectura || "ataque");
+  bar.hidden = false;
+  for (const b of btns) b.addEventListener("click", () => set(b.dataset.lectura));
+  for (const a of document.querySelectorAll("[data-ir]")) {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      set(a.dataset.ir);
+      bar.scrollIntoView({ block: "start" });
+    });
+  }
+  // Un enlace a una sección de la otra lectura cambia de lectura antes de saltar.
+  addEventListener("hashchange", () => {
+    const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (t?.closest(".solo-defensa")) set("defensa");
+    else if (t?.closest(".solo-ataque")) set("ataque");
+    t?.scrollIntoView();
+  });
+})();

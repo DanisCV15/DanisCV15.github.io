@@ -26,8 +26,8 @@ export async function getStaticPaths() {
 const { entry, kind } = Astro.props;
 const { Content, headings } = await render(entry);
 const deteccion = kind === 'lab' ? await getEntry('deteccion', entry.id) : undefined;
+const fuentesDet = deteccion ? [...new Set(deteccion.data.senales.map((s) => s.fuente))] : [];
 const toc = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text }));
-if (deteccion) toc.push({ slug: 'como-lo-detectaria', text: 'Cómo lo detectaría' });
 const d = entry.data as any;
 const isLab = kind === 'lab';
 const tecnicasLab = isLab ? new Set((d.cadena as { tecnicas: string[] }[]).flatMap((p) => p.tecnicas)).size : 0;
@@ -60,7 +60,17 @@ const jsonld = {
 <Base title={title} description={description} og={og} jsonld={jsonld} mainClass="article" searchable>
   <a class="muted" href={back.href} data-pagefind-ignore>{back.top}</a>
   <h1>{d.title}</h1>
-  <p class="lead">{d.summary}</p>
+  {deteccion && (
+    // Elige la lectura antes de pintar nada: la que traía de la portada, o la que pide el enlace.
+    <script is:inline set:html={`(() => {
+      const q = new URLSearchParams(location.search).get('lectura');
+      const h = location.hash === '#como-lo-detectaria' ? 'defensa' : location.hash.length > 1 ? 'ataque' : null;
+      let s = null; try { s = sessionStorage.getItem('lectura'); } catch {}
+      document.body.dataset.lectura = h || (q === 'defensa' || q === 'ataque' ? q : null) || (s === 'defensa' ? 'defensa' : 'ataque');
+    })();`} />
+  )}
+  <p class="lead solo-ataque">{d.summary}</p>
+  {deteccion && <p class="lead solo-defensa">Lectura del defensor: qué rastro deja cada fase del ataque en {fuentesDet.length} {fuentesDet.length === 1 ? 'fuente' : 'fuentes'} y la regla {deteccion.data.regla.formato} con la que lo habría cazado.</p>}
   {isLab && !d.tagLine
     ? <ul class="fichas">{d.tags.map((t: string) => <li><a href={tagHref(t)}>{t}</a></li>)}</ul>
     : <p class="ficha-linea">{(d.tagLine as string).replaceAll(' · ', ', ')}</p>}
@@ -74,15 +84,30 @@ const jsonld = {
         : d.kind !== 'Laboratorio' && <div class="ficha-defensa"><dt>Enfoque</dt><dd>{d.kind}</dd></div>}
     </dl>
   )}
-  {isLab && <AttackChain cadena={d.cadena} headings={headings} defensive={d.kind !== 'Laboratorio'} />}
-  {toc.length > 2 && (
-    <aside class="toc" aria-labelledby="toc-titulo" data-pagefind-ignore>
-      <p class="meta" id="toc-titulo">En esta página</p>
-      <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
-    </aside>
+  {deteccion && (
+    <div class="lectura lectura-lab" role="group" aria-label="Cómo leer esta máquina" data-pagefind-ignore hidden>
+      <span>Leer como</span>
+      <button type="button" data-lectura="ataque" aria-pressed="true">Atacante</button>
+      <button type="button" data-lectura="defensa" aria-pressed="false">Defensor</button>
+    </div>
   )}
-  <Content />
-  {deteccion && <Detection deteccion={deteccion.data} />}
+  <div class="solo-ataque">
+    {isLab && <AttackChain cadena={d.cadena} headings={headings} defensive={d.kind !== 'Laboratorio'} />}
+    {toc.length > 2 && (
+      <aside class="toc" aria-labelledby="toc-titulo" data-pagefind-ignore>
+        <p class="meta" id="toc-titulo">En esta página</p>
+        <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </aside>
+    )}
+    <Content />
+    {deteccion && <p class="cambiar-lectura" data-pagefind-ignore><a href="#como-lo-detectaria" data-ir="defensa">Ahora, cómo lo habría detectado →</a></p>}
+  </div>
+  {deteccion && (
+    <div class="solo-defensa">
+      <Detection deteccion={deteccion.data} />
+      <p class="cambiar-lectura" data-pagefind-ignore><a href="#cadena-titulo" data-ir="ataque">Ver cómo entré, paso a paso →</a></p>
+    </div>
+  )}
   <div class="actions" data-pagefind-ignore><a class="button" href={back.href}>{back.bottom}</a></div>
   <script slot="scripts" src="/articulo.js" defer is:inline></script>
 </Base>

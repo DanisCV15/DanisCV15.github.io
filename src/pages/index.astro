@@ -9,15 +9,28 @@ const labs = (await getCollection('labs')).sort((a, b) => a.data.order - b.data.
 const proyectos = (await getCollection('proyectos')).sort((a, b) => a.data.order - b.data.order);
 const total = labs.length;
 const detecciones = (await getCollection('deteccion')).length;
-// Tarjeta perforada de la portada: una fila por laboratorio, un punto por paso de ataque
-// y un círculo hueco si tiene detección.
+// Mapa de calor de la portada: una fila por laboratorio y una columna por táctica ATT&CK.
+// Cuantas más técnicas de esa táctica usé en la máquina, más intensa la casilla.
+// La última columna, aparte, marca las máquinas que tienen regla de detección.
 const conDeteccion = new Set((await getCollection('deteccion')).map((d) => d.id));
-const perforada = labs.filter((l) => l.data.cadena.length).map((l) => ({
-  id: l.id,
-  nombre: l.data.kind !== 'Laboratorio' ? 'SOC en Windows' : (l.data.cardTitle ?? l.data.title).replace(/ · .*/, ''),
-  pasos: l.data.cadena.length,
-  det: conDeteccion.has(l.id),
-}));
+const CORTO: Record<string, string> = {
+  TA0043: 'Reconocimiento', TA0001: 'Acceso inicial', TA0002: 'Ejecución', TA0003: 'Persistencia',
+  TA0004: 'Escalada', TA0006: 'Credenciales', TA0007: 'Descubrimiento', TA0008: 'Lateral', TA0011: 'C2',
+};
+const mapaLabs = labs.filter((l) => l.data.cadena.length);
+const tacticasUsadas = TACTICS.filter((t) =>
+  mapaLabs.some((l) => l.data.cadena.some((p) => p.tecnicas.some((id) => TECHNIQUES[id].tactica === t.id))));
+const mapa = mapaLabs.map((l) => {
+  const tecnicas = [...new Set(l.data.cadena.flatMap((p) => p.tecnicas))];
+  const celdas = tacticasUsadas.map((t) => tecnicas.filter((id) => TECHNIQUES[id].tactica === t.id).length);
+  return {
+    id: l.id,
+    nombre: l.data.kind !== 'Laboratorio' ? 'SOC en Windows' : (l.data.cardTitle ?? l.data.title).replace(/ · .*/, ''),
+    celdas,
+    det: conDeteccion.has(l.id),
+    etiqueta: `${tacticasUsadas.filter((_, i) => celdas[i]).map((t) => t.nombre).join(', ')}${conDeteccion.has(l.id) ? '; con regla de detección' : ''}`,
+  };
+});
 
 const linkedin = AUTHOR.linkedin;
 // Etiquetas que aparecen en al menos dos laboratorios, de más a menos usadas.
@@ -68,20 +81,24 @@ const jsonld = {
           <p class="hero-texto">Vengo del desarrollo web. eJPTv2, Técnico Superior en DAW y SOC Level 1 de TryHackMe en curso.</p>
           <p class="hero-enlaces"><a class="button primary" href={linkedin}>LinkedIn</a> <a class="button" href="https://github.com/DanisCV15">GitHub</a></p>
         </div>
-        <figure class="perforada">
+        <figure class="mapa" style={`--cols:${tacticasUsadas.length}`}>
+          <div class="mapa-cabecera" aria-hidden="true">
+            <span></span>
+            {tacticasUsadas.map((t) => <span class="mapa-col">{CORTO[t.id]}</span>)}
+            <span class="mapa-col mapa-col-det">Detección</span>
+          </div>
           <ol>
-            {perforada.map((f, i) => (
+            {mapa.map((f, i) => (
               <li style={`--fila:${i}`}>
-                <a href={`lab-${f.id}.html`}>
-                  <span class="pf-nombre">{f.nombre}</span>
-                  <span class="pf-puntos" role="img" aria-label={`${f.pasos} pasos de ataque${f.det ? ' y su detección' : ''}`}>
-                    {Array.from({ length: f.pasos }, () => <i></i>)}{f.det && <i class="hueco"></i>}
-                  </span>
+                <a href={`lab-${f.id}.html`} aria-label={`${f.nombre}: ${f.etiqueta}`}>
+                  <span class="mapa-nombre">{f.nombre}</span>
+                  {f.celdas.map((n) => <i class={n >= 2 ? 'n2' : n === 1 ? 'n1' : undefined}></i>)}
+                  <i class={f.det ? 'det' : undefined}></i>
                 </a>
               </li>
             ))}
           </ol>
-          <figcaption>Cada fila, una máquina. Cada punto, un paso del ataque. El círculo hueco, la regla que lo habría detectado.</figcaption>
+          <figcaption>Cada fila, una máquina; cada columna, una táctica de MITRE ATT&CK. Cuanto más intensa la casilla, más técnicas usé. A la derecha, las que tienen regla de detección.</figcaption>
         </figure>
       </div>
     </header>
@@ -106,21 +123,7 @@ const jsonld = {
 
     <section id="laboratorios" aria-labelledby="laboratorios-titulo">
       <h2 id="laboratorios-titulo">Laboratorios</h2>
-      <p class="lead">Cada máquina se puede leer de dos formas: cómo entré o cómo lo habría detectado. Elige el lado. Las {detecciones} reglas también están juntas en <a href="detecciones.html">Detecciones</a>.</p>
-      <div class="lados" role="group" aria-label="Cómo leer los laboratorios">
-        <button type="button" class="lado" data-lectura="ataque" aria-pressed="true">
-          <svg class="lado-icono" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10"/><circle cx="16" cy="16" r="3.5"/><path d="M16 2v7M16 23v7M2 16h7M23 16h7"/></svg>
-          <span class="lado-titulo">Ataque</span>
-          <span class="lado-texto">{total - 1} máquinas de Hack The Box, Hack4u y otras plataformas: cómo entré y cómo escalé, paso a paso.</span>
-          <span class="lado-accion">Leer como atacante</span>
-        </button>
-        <button type="button" class="lado" data-lectura="defensa" aria-pressed="false">
-          <svg class="lado-icono" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 5 7v8c0 7 4.6 12 11 14 6.4-2 11-7 11-14V7Z"/><path d="m11 16 3.5 3.5L21.5 12"/></svg>
-          <span class="lado-titulo">Defensa</span>
-          <span class="lado-texto">Las mismas máquinas vistas desde el SOC: qué rastro deja cada ataque y la regla que lo caza.</span>
-          <span class="lado-accion">Leer como analista</span>
-        </button>
-      </div>
+      <p class="lead">{total - 1} máquinas de Hack The Box, Hack4u y otras plataformas. Dentro de cada una eliges cómo leerla: como atacante, cómo entré y escalé; o como defensor, qué rastro deja y qué regla lo caza. Las {detecciones} reglas también están juntas en <a href="detecciones.html">Detecciones</a>.</p>
       <div class="toolbar">
         <input id="search" type="search" aria-label="Buscar laboratorios" placeholder="Buscar en el texto: máquina, técnica, comando…">
         <select id="system" aria-label="Filtrar por sistema">

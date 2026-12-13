@@ -200,136 +200,105 @@ nav a:hover {
   margin: 28px 0 0;
 }
 
-/* Tarjeta perforada: una fila por laboratorio, un punto por paso */
-.perforada {
+/* Mapa de calor: una fila por laboratorio, una columna por táctica ATT&CK */
+.mapa {
+  --celda: 15px;
   margin: 0;
   padding: 18px 20px 16px;
   background: var(--surface);
   border-radius: 18px;
   box-shadow: 0 0 0 1px var(--line), 0 30px 80px -40px #8b5cf680;
 }
-.perforada ol {
+.mapa-cabecera,
+.mapa a {
+  display: grid;
+  grid-template-columns: 124px repeat(var(--cols), var(--celda)) calc(var(--celda) + 12px);
+  column-gap: 5px;
+  align-items: center;
+  padding: 0 8px;
+}
+.mapa-cabecera {
+  align-items: end;
+  margin-bottom: 8px;
+}
+.mapa-col {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 11.5px;
+  line-height: var(--celda);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.mapa-col-det {
+  justify-self: end;
+  color: var(--acento);
+  font-weight: 700;
+}
+.mapa ol {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   gap: 2px;
 }
-.perforada a {
-  display: grid;
-  grid-template-columns: 9.5em 1fr;
-  align-items: center;
-  gap: 12px;
-  padding: 1px 8px;
+.mapa a {
+  padding-block: 2px;
   border-radius: 6px;
   text-decoration: none;
   font-size: 13.5px;
-  line-height: 1.55;
+  line-height: 1.4;
   color: var(--muted);
 }
-.perforada a:hover,
-.perforada a:focus-visible {
+.mapa a:hover,
+.mapa a:focus-visible {
   background: var(--acento-suave);
   color: var(--ink);
 }
-.pf-nombre {
+.mapa-nombre {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.pf-puntos {
-  display: flex;
-  gap: 7px;
+.mapa i {
+  width: var(--celda);
+  height: var(--celda);
+  border-radius: 3px;
+  background: var(--surface-2);
 }
-.pf-puntos i {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
+.mapa i.n1 {
+  background: #6d4fc4;
+}
+.mapa i.n2 {
   background: var(--acento);
 }
-.pf-puntos .hueco {
+.mapa i:last-child {
+  justify-self: end;
   background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.mapa i.det {
+  background: var(--acento-suave);
   box-shadow: inset 0 0 0 2px var(--acento);
 }
-.perforada figcaption {
+.mapa figcaption {
   margin-top: 14px;
   padding: 0 8px;
   font-size: 14px;
   color: var(--muted);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .pf-puntos i {
-    animation: perforar 0.5s ease-out backwards;
-    animation-delay: calc(var(--fila) * 45ms + 150ms);
+  .mapa i {
+    animation: encender 0.6s ease-out backwards;
+    animation-delay: calc(var(--fila) * 40ms + 150ms);
   }
 }
-@keyframes perforar {
+@keyframes encender {
   from {
-    transform: scale(0);
     opacity: 0;
   }
 }
 
-/* Las dos lecturas de la portada: ataque y defensa. Son botones: eligen cómo se leen
-   las tarjetas de los laboratorios. El elegido se marca con un contorno morado. */
-.lados {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 56px;
-}
-.lado {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 26px 28px 28px;
-  font: inherit;
-  text-align: left;
-  color: var(--ink);
-  background: var(--surface);
-  border: 2px solid transparent;
-  border-radius: 16px;
-  cursor: pointer;
-}
-.lado:hover {
-  background: var(--surface-2);
-}
-.lado[aria-pressed="true"] {
-  border-color: var(--acento);
-  background: var(--acento-suave);
-}
-.lado-icono {
-  width: 34px;
-  height: 34px;
-  margin-bottom: 4px;
-  fill: none;
-  stroke: var(--acento);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.lado-titulo {
-  font-size: clamp(28px, 3.2vw, 38px);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  color: var(--acento);
-}
-.lado-texto {
-  color: var(--muted);
-  flex: 1;
-}
-.lado-accion {
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.lado[aria-pressed="true"] .lado-accion {
-  text-decoration: none;
-  color: var(--acento);
-}
-
-/* Barra de lectura sobre la lista */
+/* Selector de lectura dentro de cada máquina */
 .lectura {
   display: inline-flex;
   align-items: center;
@@ -359,13 +328,27 @@ nav a:hover {
   color: var(--bg);
 }
 
-/* Qué texto se ve en cada lectura */
-.lectura-defensa,
-body[data-lectura="defensa"] .lectura-ataque {
+/* En la página de cada máquina: sin JavaScript se ve todo, con él solo la lectura elegida */
+body:not([data-lectura]) .lead.solo-defensa,
+body[data-lectura="ataque"] .solo-defensa,
+body[data-lectura="defensa"] .solo-ataque {
   display: none;
 }
-body[data-lectura="defensa"] .lectura-defensa {
-  display: block;
+.lectura-lab {
+  margin-top: 22px;
+}
+.cambiar-lectura {
+  margin-top: 40px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.cambiar-lectura a {
+  color: var(--acento);
+  text-decoration: none;
+}
+.cambiar-lectura a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* Secciones */
@@ -442,9 +425,6 @@ section {
   margin-bottom: 4px;
   font-size: 17px;
   color: var(--ink);
-}
-#laboratorios .lados {
-  margin: 28px 0 8px;
 }
 
 /* Proyectos */
@@ -654,6 +634,14 @@ input {
 .card-lado {
   margin: 0;
   justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.card-lado span + span {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--acento-suave);
 }
 .card-lado span {
   font-size: 14px;
@@ -1283,7 +1271,6 @@ footer {
     grid-template-columns: 1fr;
     gap: 40px;
   }
-  .lados,
   .split,
   .feature,
   .observatorio,
@@ -1300,6 +1287,7 @@ footer {
   }
   .card-lado {
     justify-self: start;
+    flex-direction: row;
   }
 }
 @media (max-width: 560px) {
@@ -1322,9 +1310,6 @@ footer {
   }
   section {
     padding: 52px 0;
-  }
-  .lado {
-    padding: 22px 20px;
   }
   .observatorio {
     padding: 28px 20px;

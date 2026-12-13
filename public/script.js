@@ -127,17 +127,3 @@ search.addEventListener("input", onInput);
 search.addEventListener("focus", loadPagefind, { once: true });
 system.addEventListener("change", render);
 onInput();
-
-// Dos lecturas de los laboratorios: ataque (cómo entré) o defensa (qué lo delata).
-// Los dos bloques de la cabecera de Laboratorios eligen cuál se ve.
-const lecturaBtns = [...document.querySelectorAll("button[data-lectura]")];
-function setLectura(modo) {
-  document.body.dataset.lectura = modo;
-  for (const b of lecturaBtns) b.setAttribute("aria-pressed", String(b.dataset.lectura === modo));
-}
-for (const b of lecturaBtns) {
-  b.addEventListener("click", () => {
-    setLectura(b.dataset.lectura);
-  });
-}
-setLectura("ataque");
