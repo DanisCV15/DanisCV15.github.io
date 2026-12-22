@@ -57,7 +57,7 @@ const jsonld = {
   keywords: isLab ? d.tags.join(', ') : d.tagLine,
 };
 ---
-<Base title={title} description={description} og={og} jsonld={jsonld} mainClass="article" searchable>
+<Base title={title} description={description} og={og} jsonld={jsonld} mainClass={isLab ? 'article' : 'article proyecto'} searchable>
   <a class="muted" href={back.href} data-pagefind-ignore>{back.top}</a>
   <h1>{d.title}</h1>
   {deteccion && (
