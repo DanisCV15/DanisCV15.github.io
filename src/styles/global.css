@@ -1,26 +1,27 @@
-/* Un solo color, morado: la mezcla de rojo (ataque) y azul (defensa), como en un purple team.
-   Sin franjas ni bloques de dos colores; ataque y defensa se distinguen por sus títulos.
-   Todo lo demás, texto claro sobre azul noche, sin decoración.
-   Una sola familia, Schibsted Grotesk (editorial, compacta), y la monoespaciada del sistema para el código. */
+/* Banda de señales: azul noche, hielo para el ataque (cuántas técnicas) y ámbar reservado
+   para la defensa (reglas de detección). Archivo, con su eje de anchura: ancha y pesada en los
+   titulares, normal en el texto. La monoespaciada del sistema para el código. */
 :root {
   color-scheme: dark;
-  --bg: #0b0d16;
-  --surface: #131624;
-  --surface-2: #1a1e30;
-  --ink: #cfd3df;
-  --muted: #959bb0;
-  --line: #262a3d;
-  --acento: #a98bff;
-  --acento-fuerte: #8b5cf6;
-  --acento-suave: #1f1840;
+  --bg: #0e1828;
+  --surface: #15233a;
+  --surface-2: #1c2d4a;
+  --ink: #e7edf6;
+  --muted: #a3b1c8;
+  --line: #27395a;
+  --acento: #8fbcff;
+  --acento-fuerte: #3c6bb3;
+  --acento-suave: #1d3354;
+  --celda: #1b2a44;
   --ataque: var(--acento);
   --ataque-suave: var(--acento-suave);
-  --defensa: var(--acento);
-  --defensa-suave: var(--acento-suave);
-  --code-bg: #0d1524;
-  --font: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --defensa: #f2b544;
+  --defensa-suave: #2a2617;
+  --linea-def: #4d4122;
+  --code-bg: #0a1322;
+  --font: "Archivo Variable", system-ui, sans-serif;
   --mono: ui-monospace, "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
-  --ancho: 1120px;
+  --ancho: 1240px;
 }
 * {
   box-sizing: border-box;
@@ -63,14 +64,16 @@ h2,
 h3 {
   font-family: var(--font);
   font-weight: 750;
+  font-stretch: 118%;
   line-height: 1.05;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
   margin: 0;
 }
 h1 {
-  font-size: clamp(48px, 8vw, 104px);
+  font-size: clamp(44px, 7vw, 96px);
   font-weight: 800;
-  letter-spacing: -0.045em;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
   line-height: 0.95;
 }
 h2 {
@@ -119,8 +122,12 @@ h3 {
   text-decoration: none;
 }
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   white-space: nowrap;
   font-weight: 800;
+  font-stretch: 125%;
   font-size: 18px;
   letter-spacing: -0.01em;
 }
@@ -167,129 +174,152 @@ nav a:hover {
 
 /* Portada */
 .hero {
-  padding: 56px 0 48px;
-}
-.hero-principal {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 56px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: end;
+  padding: 56px 0 36px;
 }
 .hero h1 {
-  font-size: clamp(64px, 10vw, 148px);
-  line-height: 0.88;
-  letter-spacing: -0.055em;
+  font-size: clamp(56px, 9vw, 132px);
+  line-height: 0.86;
 }
 .hero-rol {
-  font-size: clamp(20px, 2vw, 25px);
-  font-weight: 600;
-  line-height: 1.35;
-  margin: 28px 0 0;
-  max-width: 34ch;
+  font-size: clamp(19px, 1.8vw, 23px);
+  font-weight: 500;
+  line-height: 1.4;
+  margin: 0;
+  max-width: 38ch;
 }
 .hero-texto {
   max-width: 52ch;
-  font-size: 17px;
+  font-size: 16px;
   color: var(--muted);
-  margin: 14px 0 0;
+  margin: 12px 0 0;
 }
 .hero-enlaces {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
-  margin: 28px 0 0;
+  margin: 24px 0 0;
 }
 
-/* Mapa de calor: una fila por laboratorio, una columna por táctica ATT&CK */
-.mapa {
-  --celda: 15px;
+/* Banda de señales: columnas = máquinas, filas = tácticas ATT&CK; abajo, la detección */
+.banda {
   margin: 0;
-  padding: 18px 20px 16px;
+  padding: 30px 0 22px;
   background: var(--surface);
-  border-radius: 18px;
-  box-shadow: 0 0 0 1px var(--line), 0 30px 80px -40px #8b5cf680;
+  border-block: 1px solid var(--line);
 }
-.mapa-cabecera,
-.mapa a {
+.banda-escala {
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.matriz {
   display: grid;
-  grid-template-columns: 124px repeat(var(--cols), var(--celda)) calc(var(--celda) + 12px);
-  column-gap: 5px;
+  grid-template-columns: 136px repeat(var(--n), minmax(22px, 1fr));
+  gap: 4px;
+  min-width: 760px;
+}
+.matriz .eje {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: flex;
   align-items: center;
-  padding: 0 8px;
-}
-.mapa-cabecera {
-  align-items: end;
-  margin-bottom: 8px;
-}
-.mapa-col {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-size: 11.5px;
-  line-height: var(--celda);
+  padding-right: 8px;
+  background: var(--surface);
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
 }
-.mapa-col-det {
-  justify-self: end;
-  color: var(--acento);
-  font-weight: 700;
+.matriz .eje-det {
+  margin-top: 8px;
+  color: var(--defensa);
+  font-weight: 650;
 }
-.mapa ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 2px;
-}
-.mapa a {
-  padding-block: 2px;
-  border-radius: 6px;
-  text-decoration: none;
-  font-size: 13.5px;
-  line-height: 1.4;
-  color: var(--muted);
-}
-.mapa a:hover,
-.mapa a:focus-visible {
-  background: var(--acento-suave);
-  color: var(--ink);
-}
-.mapa-nombre {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.mapa i {
-  width: var(--celda);
-  height: var(--celda);
+.matriz i {
+  display: block;
+  aspect-ratio: 2;
   border-radius: 3px;
-  background: var(--surface-2);
+  background: var(--celda);
 }
-.mapa i.n1 {
-  background: #6d4fc4;
+.matriz i.det {
+  margin-top: 8px;
 }
-.mapa i.n2 {
+i.n1 {
+  background: var(--acento-fuerte);
+}
+i.n2 {
   background: var(--acento);
 }
-.mapa i:last-child {
-  justify-self: end;
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--line);
+i.det {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--defensa);
 }
-.mapa i.det {
+i.det.si {
+  background: var(--defensa);
+}
+/* La marca de la regla no depende solo del color: casilla rellena con una señal frente a casilla vacía */
+.matriz i.det.si {
+  display: grid;
+  place-items: center;
+}
+.matriz i.det.si::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.matriz .nom {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  justify-self: center;
+  padding: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 1.2;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 4px;
+}
+.matriz .nom:hover,
+.matriz .nom:focus-visible {
+  color: var(--ink);
   background: var(--acento-suave);
-  box-shadow: inset 0 0 0 2px var(--acento);
 }
-.mapa figcaption {
-  margin-top: 14px;
-  padding: 0 8px;
-  font-size: 14px;
+.banda figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px 32px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  font-size: 15px;
   color: var(--muted);
 }
+.cifras b {
+  color: var(--ink);
+  font-stretch: 125%;
+  font-weight: 800;
+}
+.leyenda {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.leyenda i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .mapa i {
-    animation: encender 0.6s ease-out backwards;
-    animation-delay: calc(var(--fila) * 40ms + 150ms);
+  .matriz i {
+    animation: encender 0.5s ease-out backwards;
+    animation-delay: calc(var(--col) * 30ms + 120ms);
   }
 }
 @keyframes encender {
@@ -326,6 +356,9 @@ nav a:hover {
 .lectura button[aria-pressed="true"] {
   background: var(--acento);
   color: var(--bg);
+}
+.lectura button[data-lectura="defensa"][aria-pressed="true"] {
+  background: var(--defensa);
 }
 
 /* En la página de cada máquina: sin JavaScript se ve todo, con él solo la lectura elegida */
@@ -365,9 +398,9 @@ section {
   align-items: center;
   margin: 24px 0 8px;
   padding: 56px;
-  background: radial-gradient(120% 90% at 100% 0%, #2a1d5c 0%, var(--surface) 55%);
+  background: var(--surface);
   border: 0;
-  border-radius: 24px;
+  border-radius: 20px;
   box-shadow: 0 0 0 1px var(--line);
 }
 .obs-etiqueta {
@@ -396,8 +429,7 @@ section {
   display: block;
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 0 0 1px #3b2f6e, 0 40px 80px -30px #000;
-  transform: perspective(1600px) rotateY(-6deg);
+  box-shadow: 0 0 0 1px var(--line), 0 40px 80px -30px #000;
 }
 .obs-captura img {
   display: block;
@@ -414,9 +446,10 @@ section {
   gap: 16px;
 }
 .obs-claves li {
-  padding: 20px 22px;
-  background: #0b0d16cc;
-  border-radius: 14px;
+  padding: 18px 0 0;
+  background: none;
+  border-top: 2px solid var(--acento);
+  border-radius: 0;
   color: var(--muted);
   font-size: 15px;
 }
@@ -502,7 +535,7 @@ section {
   padding: 7px 10px;
   border: 0;
   border-radius: 6px;
-  background: color-mix(in srgb, #5b3fa6 calc(var(--heat) * 85%), var(--surface));
+  background: color-mix(in srgb, var(--acento-fuerte) calc(var(--heat) * 100%), var(--surface));
 }
 .tech:hover {
   box-shadow: 0 0 0 2px var(--ink);
@@ -590,7 +623,7 @@ input {
 }
 .card {
   display: grid;
-  grid-template-columns: minmax(170px, 0.9fr) 2.6fr auto;
+  grid-template-columns: minmax(170px, 0.9fr) 2.4fr auto auto;
   gap: 28px;
   align-items: center;
   padding: 18px 24px;
@@ -631,6 +664,32 @@ input {
   font-size: 14px;
   margin-top: 4px;
 }
+.tira {
+  display: flex;
+  gap: 3px;
+}
+.tira i {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--celda);
+}
+.tira i.det {
+  margin-left: 6px;
+}
+.tira i.n1 {
+  background: var(--acento-fuerte);
+}
+.tira i.n2 {
+  background: var(--acento);
+}
+.tira i.det {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--defensa);
+}
+.tira i.det.si {
+  background: var(--defensa);
+}
 .card-lado {
   margin: 0;
   justify-self: end;
@@ -640,8 +699,9 @@ input {
   gap: 6px;
 }
 .card-lado span + span {
+  color: var(--defensa);
   background: none;
-  box-shadow: inset 0 0 0 1px var(--acento-suave);
+  box-shadow: inset 0 0 0 1px var(--linea-def);
 }
 .card-lado span {
   font-size: 14px;
@@ -660,7 +720,7 @@ input {
   overflow-wrap: anywhere;
 }
 .card .hit mark {
-  background: #5c4a00;
+  background: #5a4512;
   color: var(--ink);
 }
 .filter-chip {
@@ -843,6 +903,40 @@ input {
   margin-top: 6px;
 }
 
+/* Proyecto: las capturas (1600x1000) salen de la columna de texto.
+   Con el índice lateral visible se alinean a la izquierda del texto y crecen hacia la derecha. */
+.article.proyecto h1 {
+  font-size: clamp(34px, 4vw, 54px);
+  font-stretch: 110%;
+  line-height: 1;
+}
+.proyecto figure {
+  width: min(1040px, 94vw);
+  margin: 40px 0 48px;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.proyecto figure a {
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--line), 0 30px 70px -40px #000;
+}
+.proyecto figcaption {
+  max-width: 72ch;
+  margin-top: 12px;
+  padding-left: 14px;
+  border-left: 2px solid var(--acento);
+  font-size: 15px;
+  line-height: 1.5;
+}
+@media (min-width: 1360px) {
+  .proyecto figure {
+    left: 0;
+    transform: none;
+    width: min(1040px, calc(50vw + 350px));
+  }
+}
+
 /* Ficha de la máquina: lo esencial antes de leer */
 .ficha-maquina {
   display: grid;
@@ -978,7 +1072,7 @@ nav.cadena {
   text-align: left;
   vertical-align: top;
   padding: 10px 14px 10px 0;
-  border-bottom: 1px solid #3a2d63;
+  border-bottom: 1px solid var(--linea-def);
 }
 .deteccion thead th {
   font-weight: 700;
@@ -1008,7 +1102,7 @@ nav.cadena {
 }
 .deteccion pre {
   background: var(--code-bg);
-  border-color: #3a2d63;
+  border-color: var(--linea-def);
 }
 .deteccion-nota {
   font-size: 14px;
@@ -1264,13 +1358,6 @@ footer {
 }
 
 @media (max-width: 900px) {
-  .hero {
-    padding: 48px 0 36px;
-  }
-  .hero-principal {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
   .split,
   .feature,
   .observatorio,
@@ -1288,6 +1375,11 @@ footer {
   .card-lado {
     justify-self: start;
     flex-direction: row;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 48px 0 32px;
   }
 }
 @media (max-width: 560px) {

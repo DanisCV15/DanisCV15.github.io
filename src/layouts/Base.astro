@@ -1,9 +1,9 @@
 ---
 // Fuentes servidas desde la propia web (sin peticiones a Google): solo el subconjunto
 // latino y los pesos que usa el CSS. Las dos más visibles se precargan para evitar saltos.
-import '@fontsource-variable/schibsted-grotesk/wght.css';
+import '@fontsource-variable/archivo/standard.css';
 import '../styles/global.css';
-import grotesk from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -17,6 +17,8 @@ interface Props {
 }
 const { title, description, og, jsonld, footer = 'Daniel Escolar', mainClass, searchable = false } = Astro.props;
 const abs = (p: string) => new URL(p, Astro.site).href;
+// Fecha de la última compilación: la web se publica en cada cambio.
+const actualizado = new Date().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
 ---
 <!doctype html>
 <html lang="es">
@@ -39,9 +41,12 @@ const abs = (p: string) => new URL(p, Astro.site).href;
     </>
   )}
   <title>{title}</title>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="theme-color" content="#0e1828">
   <link rel="sitemap" href="/sitemap-index.xml">
-  <link rel="preload" href={grotesk} as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin>
   {/* GitHub Pages sirve con caché fría a menudo: se precargan los laboratorios al pasar el ratón. */}
   <script type="speculationrules" is:inline set:html={JSON.stringify({ prefetch: [{ where: { href_matches: ['/lab-*', '/proyecto-*', '/detecciones.html'] }, eagerness: 'moderate' }] })} />
   {jsonld && <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...jsonld })} />}
@@ -62,7 +67,7 @@ const abs = (p: string) => new URL(p, Astro.site).href;
   <main id="contenido" class={mainClass} data-pagefind-body={searchable ? '' : undefined}>
     <slot />
   </main>
-  <footer><div class="wrap">{footer}</div></footer>
+  <footer><div class="wrap">{footer} <span class="actualizado">Actualizada en {actualizado}.</span></div></footer>
   <slot name="scripts" />
 </body>
 </html>

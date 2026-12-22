@@ -2,6 +2,9 @@
 // Fila de laboratorio: nombre, resumen y, a la derecha, los pasos del ataque y el formato de la regla.
 // Las dos lecturas (atacante y defensor) se eligen dentro de la página de la máquina.
 import { getEntry, type CollectionEntry } from 'astro:content';
+import { TECHNIQUES } from '../lib/attack';
+// Las mismas tácticas, en el mismo orden, que la banda de la portada.
+const TACTICAS = ['TA0043', 'TA0001', 'TA0002', 'TA0003', 'TA0004', 'TA0006', 'TA0007', 'TA0008', 'TA0011'];
 
 interface Props {
   lab: CollectionEntry<'labs'>;
@@ -14,6 +17,7 @@ const det = (await getEntry('deteccion', id))?.data;
 const tecnicas = [...new Set(data.cadena.flatMap((p) => p.tecnicas))];
 const plataforma = data.title.includes('Hack4u') ? 'Hack4u' : data.title.includes('HTB') ? 'Hack The Box' : data.kind !== 'Laboratorio' ? data.kind : '';
 const pasos = data.cadena.length;
+const tira = TACTICAS.map((t) => tecnicas.filter((x) => TECHNIQUES[x]?.tactica === t).length);
 ---
 <a class="card" href={`lab-${id}.html`} data-system={data.system} data-search={data.keywords} data-tecnicas={tecnicas.join(' ')}>
   <div class="card-nombre">
@@ -24,6 +28,7 @@ const pasos = data.cadena.length;
     <p>{data.cardSummary ?? data.summary}</p>
     <p class="tags">{data.tags.join(', ')}</p>
   </div>
+  <span class="tira" aria-hidden="true">{tira.map((n) => <i class={n >= 2 ? 'n2' : n === 1 ? 'n1' : undefined}></i>)}<i class={det ? 'det si' : 'det'}></i></span>
   <p class="card-lado">
     <span>{data.kind !== 'Laboratorio' ? data.kind : `${pasos} ${pasos === 1 ? 'paso' : 'pasos'}`}</span>
     {det && <span>Regla {det.regla.formato}</span>}

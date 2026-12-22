@@ -74,41 +74,45 @@ const jsonld = {
 >
   <div class="wrap">
     <header class="hero">
-      <div class="hero-principal">
-        <div class="hero-intro">
-          <h1>Daniel<br>Escolar</h1>
-          <p class="hero-rol">Técnico en ciberseguridad. Trabajo tanto en SOC como en pentesting: entro en las máquinas y después explico cómo me habrían cazado.</p>
-          <p class="hero-texto">Vengo del desarrollo web. eJPTv2, Técnico Superior en DAW y SOC Level 1 de TryHackMe en curso.</p>
-          <p class="hero-enlaces"><a class="button primary" href={linkedin}>LinkedIn</a> <a class="button" href="https://github.com/DanisCV15">GitHub</a></p>
-        </div>
-        <figure class="mapa" style={`--cols:${tacticasUsadas.length}`}>
-          <div class="mapa-cabecera" aria-hidden="true">
-            <span></span>
-            {tacticasUsadas.map((t) => <span class="mapa-col">{CORTO[t.id]}</span>)}
-            <span class="mapa-col mapa-col-det">Detección</span>
-          </div>
-          <ol>
-            {mapa.map((f, i) => (
-              <li style={`--fila:${i}`}>
-                <a href={`lab-${f.id}.html`} aria-label={`${f.nombre}: ${f.etiqueta}`}>
-                  <span class="mapa-nombre">{f.nombre}</span>
-                  {f.celdas.map((n) => <i class={n >= 2 ? 'n2' : n === 1 ? 'n1' : undefined}></i>)}
-                  <i class={f.det ? 'det' : undefined}></i>
-                </a>
-              </li>
-            ))}
-          </ol>
-          <figcaption>Cada fila, una máquina; cada columna, una táctica de MITRE ATT&CK. Cuanto más intensa la casilla, más técnicas usé. A la derecha, las que tienen regla de detección.</figcaption>
-        </figure>
+      <h1>Daniel<br>Escolar</h1>
+      <div class="hero-intro">
+        <p class="hero-rol"><strong>Ciberseguridad ofensiva y defensiva.</strong> Pentesting, detección y respuesta, con base de desarrollador web. Diseño y mantengo <a href="/proyecto-observatorio.html">Observatorio</a>, una herramienta de gestión de vulnerabilidades en producción.</p>
+        <p class="hero-texto">eJPTv2 · Técnico Superior en DAW · SOC (TryHackMe, en curso)</p>
+        <p class="hero-enlaces"><a class="button primary" href={linkedin}>LinkedIn</a> <a class="button" href="https://github.com/DanisCV15">GitHub</a></p>
       </div>
     </header>
+  </div>
 
+  <figure class="banda" aria-labelledby="banda-pie">
+    <div class="wrap">
+      <div class="banda-escala" role="region" aria-label="Mapa ATT&CK por máquina (desplazable)" tabindex="0">
+        <div class="matriz" style={`--n:${mapa.length}`}>
+          {tacticasUsadas.map((t, ti) => (
+            <>
+              <span class="eje">{CORTO[t.id]}</span>
+              {mapa.map((f, i) => <i class={f.celdas[ti] >= 2 ? 'n2' : f.celdas[ti] === 1 ? 'n1' : undefined} style={`--col:${i}`} aria-hidden="true"></i>)}
+            </>
+          ))}
+          <span class="eje eje-det">Regla propuesta</span>
+          {mapa.map((f, i) => <i class={f.det ? 'det si' : 'det'} style={`--col:${i}`} aria-hidden="true"></i>)}
+          <span></span>
+          {mapa.map((f) => <a class="nom" href={`lab-${f.id}.html`} aria-label={`${f.nombre}: ${f.etiqueta}`}>{f.nombre}</a>)}
+        </div>
+      </div>
+      <figcaption id="banda-pie">
+        <span class="cifras"><b>{total - 1}</b> máquinas, <b>{techCount.size}</b> técnicas ATT&CK y <b>{detecciones}</b> reglas de detección. Cada columna es una máquina: pulsa su nombre para abrirla.</span>
+        <span class="leyenda" aria-hidden="true"><span><i class="n1"></i>Una técnica</span><span><i class="n2"></i>Varias</span><span><i class="det si"></i>Con regla de detección propuesta</span><span><i class="det"></i>Sin regla</span></span>
+      </figcaption>
+    </div>
+  </figure>
+
+  <div class="wrap">
     <section id="proyectos" class="observatorio" aria-labelledby="proyectos-titulo">
       <div class="obs-cabecera">
         <p class="obs-etiqueta">Mi proyecto principal, en producción</p>
         <h2 id="proyectos-titulo">Observatorio</h2>
         <p class="obs-pregunta">De todo lo que se publica sobre seguridad, ¿qué afecta de verdad a mis servidores?</p>
-        <p class="obs-texto">Observatorio lo responde cada día. Cruza el software instalado en servidores Linux con OSV, CISA KEV, EPSS y CVSS 4.0, prioriza cada caso y solo avisa de lo que ha confirmado en el propio servidor. Lo he diseñado y programado de principio a fin, y vigila servidores reales en la red de la oficina.</p>
+        <p class="obs-texto">Observatorio lo responde cada día. Cruza el software instalado en servidores Linux con OSV, CISA KEV, EPSS y CVSS 4.0, prioriza cada caso y solo avisa de lo que ha confirmado en el propio servidor. Lo he diseñado y programado de principio a fin, y vigila servidores reales en la red de la oficina. Forma parte de VoidOps, la plataforma de operaciones de seguridad del equipo, como su módulo de vulnerabilidades.</p>
         <p class="hero-enlaces"><a class="button primary" href="proyecto-observatorio.html">Ver el proyecto</a> <a class="button" href="https://github.com/DanisCV15/observatorio-demo">Demo pública</a></p>
       </div>
       <a class="obs-captura" href="proyecto-observatorio.html" tabindex="-1" aria-hidden="true">
@@ -147,7 +151,7 @@ const jsonld = {
 
     <section id="tecnicas" aria-labelledby="tecnicas-titulo">
       <h2 id="tecnicas-titulo">Lo que he practicado, técnica a técnica</h2>
-      <p class="lead">Cada paso de los {mappedLabs} laboratorios está mapeado a MITRE ATT&CK: {techCount.size} técnicas en total. Cuanto más intenso el morado, en más laboratorios aparece. Pulsa una para ver dónde la usé.</p>
+      <p class="lead">Cada paso de los {mappedLabs} laboratorios está mapeado a MITRE ATT&CK: {techCount.size} técnicas en total. Cuanto más claro el azul, en más laboratorios aparece. Pulsa una para ver dónde la usé.</p>
       <div class="matrix">
         {matrix.map((t) => (
           <div class="matrix-col">
@@ -196,7 +200,7 @@ const jsonld = {
         <article>
           <h3>SOC y seguridad ofensiva en laboratorio</h3>
           <p class="meta">En curso</p>
-          <p class="muted">SOC Level 1 en TryHackMe y máquinas de laboratorio para afianzar lo aprendido.</p>
+          <p class="muted">SOC en TryHackMe y máquinas de laboratorio para afianzar lo aprendido.</p>
         </article>
       </div>
     </section>
