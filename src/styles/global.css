@@ -181,7 +181,7 @@ nav a:hover {
   padding: 56px 0 36px;
 }
 .hero h1 {
-  font-size: clamp(56px, 9vw, 132px);
+  font-size: clamp(44px, 6vw, 80px);
   line-height: 0.86;
 }
 .hero-rol {
